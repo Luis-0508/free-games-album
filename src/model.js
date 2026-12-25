@@ -15,17 +15,26 @@ export function summarize(games) {
   return { count: games.length, unpriced, totals };
 }
 
-// Newest month and day first; games from the same day start with the most valuable
-export function groupByMonth(games) {
+// Newest first; each game carries the savings reached with it
+export function history(games) {
+  const cents = {};
+  const steps = sortGames(games, 'claimedAt', 'asc').map(game => {
+    if (game.price) cents[game.price.currency] = (cents[game.price.currency] ?? 0) + Math.round(game.price.amount * 100);
+    return { game, reached: Object.fromEntries(Object.entries(cents).map(([currency, c]) => [currency, c / 100])) };
+  });
   const months = new Map();
-  const byDay = (a, b) => b.claimedAt.slice(0, 10).localeCompare(a.claimedAt.slice(0, 10));
-  const byValue = (a, b) => (b.price?.amount ?? -1) - (a.price?.amount ?? -1);
-  for (const game of [...games].sort((a, b) => byDay(a, b) || byValue(a, b))) {
-    const month = game.claimedAt.slice(0, 7);
+  for (const step of steps.reverse()) {
+    const month = step.game.claimedAt.slice(0, 7);
     if (!months.has(month)) months.set(month, []);
-    months.get(month).push(game);
+    months.get(month).push(step);
   }
-  return [...months].map(([month, list]) => ({ month, games: list }));
+  return [...months].map(([month, list]) => ({ month, steps: list }));
+}
+
+// The most valuable game of the latest day represents the library
+export function featured(games) {
+  const day = games.map(g => g.claimedAt.slice(0, 10)).sort().at(-1);
+  return sortGames(games.filter(g => g.claimedAt.startsWith(day)), 'price', 'desc')[0] ?? null;
 }
 
 export function filterGames(games, { store = 'all', query = '' } = {}) {
@@ -40,10 +49,4 @@ export function sortGames(games, key, direction) {
     const [x, y] = [value(a), value(b)];
     return sign * (typeof x === 'string' ? x.localeCompare(y, 'de') : x - y);
   });
-}
-
-// Like real stamps: the higher the value, the larger the format
-export function stampFormat(price) {
-  if (!price || price.amount < 15) return 'small';
-  return price.amount < 40 ? 'medium' : 'large';
 }

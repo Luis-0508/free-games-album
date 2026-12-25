@@ -5,45 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; font-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Freispiel-Album</title>
+<title>Freispiel-Bibliothek</title>
+<link rel="icon" href="assets/openluis-mark-256.png">
 <style>{{STYLE}}</style>
 </head>
 <body>
-<header class="cover">
-  <div>
-    <h1>Freispiel-Album</h1>
-    <p class="worth" id="worth"></p>
-    <ul class="shares" id="shares"></ul>
-  </div>
-  <section class="next" id="next" aria-labelledby="next-title" hidden>
-    <h2 id="next-title">Gratis und angekündigt</h2>
-    <ul class="places" id="places"></ul>
-  </section>
+<header class="top">
+  <a class="brand" href="#/">Freispiel-Bibliothek</a>
+  <nav aria-label="Ansichten"><a href="#/" data-view="home">Bibliothek</a><a href="#/verlauf" data-view="history">Verlauf</a></nav>
 </header>
-<main>
-  <section aria-labelledby="collection-title">
-    <div class="bar">
-      <h2 id="collection-title">Sammlung</h2>
-      <form class="controls" id="controls" role="search">
-        <fieldset class="choice" id="stores"><legend class="sr">Store</legend></fieldset>
-        <label class="search"><span class="sr">Spiel suchen</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
-          <input type="search" id="query" placeholder="Spiel suchen" autocomplete="off"></label>
-        <fieldset class="choice" id="views"><legend class="sr">Ansicht</legend>
-          <label><input type="radio" name="view" value="album" checked><span>Album</span></label>
-          <label><input type="radio" name="view" value="list"><span>Liste</span></label></fieldset>
-      </form>
-    </div>
-    <p class="sr" id="status" role="status"></p>
-    <div id="collection"></div>
-  </section>
-</main>
+<aside class="side" aria-label="Deine Spiele">
+  <form id="controls" role="search">
+    <label class="search"><span class="sr">Spiel suchen</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+      <input type="search" id="query" placeholder="Spiel suchen" autocomplete="off"></label>
+    <label class="pick"><span class="sr">Store</span><select id="store"></select></label>
+  </form>
+  <div class="games" id="games"></div>
+</aside>
+<main id="main" tabindex="-1"></main>
+<p class="sr" id="status" role="status"></p>
 <footer>
-  <a class="logo" href="https://github.com/Luis-0508"><img src="assets/openluis-logo.png" alt="OpenLuis" width="87" height="72"></a>
+  <a class="logo" href="https://github.com/Luis-0508"><img src="assets/openluis-logo.png" alt="OpenLuis" width="68" height="56"></a>
   <div>
-    <p>Ein Projekt von OpenLuis. <span id="built"></span></p>
-    <p>Die Spiele holt <a href="https://github.com/vogler/free-games-claimer">free-games-claimer</a> von Ralf Vogler ab. Dieses Album zeigt nur, was dabei zusammenkam.</p>
-    <p>Gespart heißt: regulärer Listenpreis im Store, als das Spiel ins Album kam. Kein Angebot von Epic Games, GOG oder Amazon; Cover und Namen gehören ihren Inhabern.</p>
+    <p>Ein Projekt von OpenLuis. Die Spiele holt <a href="https://github.com/vogler/free-games-claimer">free-games-claimer</a> von Ralf Vogler ab. <span id="built"></span></p>
+    <p>Gespart heißt: regulärer Listenpreis im Store, als das Spiel dazukam. Kein Angebot von Epic Games, GOG oder Amazon; Bilder und Namen gehören ihren Inhabern.</p>
   </div>
 </footer>
 <script>const ALBUM = {{ALBUM}};

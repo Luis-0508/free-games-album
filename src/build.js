@@ -1,11 +1,11 @@
-import { cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { readClaims } from './claims.js';
-import { enrich, fetchPromotions } from './catalog.js';
+import { addUpcomingArt, enrich, fetchFeed, parsePromotions } from './catalog.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFile(path.join(root, file), 'utf8');
@@ -28,18 +28,23 @@ async function main() {
   } else {
     const claimer = values.claimer ?? process.env.FGC_DIR ?? path.join(homedir(), 'tools', 'free-games-claimer');
     if (!existsSync(claimer)) throw new Error(`free-games-claimer not found in ${claimer}. Pass --claimer <folder>.`);
-    const [games, upcoming] = await Promise.all([readClaims(claimer).then(claims => enrich(claims, path.join(root, 'data'))), fetchPromotions()]);
+    const data = path.join(root, 'data');
+    const [claims, feed] = await Promise.all([readClaims(claimer), fetchFeed()]);
+    const games = await enrich(claims, data, feed);
     const owned = new Set(games.filter(g => g.store === 'epic-games').map(g => g.title.toLowerCase()));
-    album = { builtAt: new Date().toISOString(), games, upcoming: upcoming.filter(u => !owned.has(u.title.toLowerCase())) };
+    const upcoming = await addUpcomingArt(parsePromotions(feed ?? {}).filter(u => !owned.has(u.title.toLowerCase())), data);
+    album = { builtAt: new Date().toISOString(), games, upcoming };
   }
   await mkdir(out, { recursive: true });
   await cp(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
-  const covers = path.join(root, 'data', 'covers');
-  if (!values.demo && existsSync(covers)) await cp(covers, path.join(out, 'covers'), { recursive: true });
+  // only pictures that are in use, so old ones do not pile up in the page folder
+  const used = values.demo ? [] : [...album.games, ...album.upcoming].flatMap(item => Object.values(item.art));
+  await rm(path.join(out, 'art'), { recursive: true, force: true });
+  await Promise.all(used.map(file => cp(path.join(root, 'data', file), path.join(out, file))));
   const target = path.join(out, 'index.html');
   await writeFile(`${target}.tmp`, await renderPage(album));
   await rename(`${target}.tmp`, target);
-  console.log(`Album with ${album.games.length} games: ${target}`);
+  console.log(`Library with ${album.games.length} games: ${target}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

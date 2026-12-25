@@ -2,7 +2,7 @@
   "name": "free-games-album",
   "version": "1.0.0",
   "private": true,
-  "description": "A stamp album for the games claimed by free-games-claimer: what you own, when it arrived and what it would have cost.",
+  "description": "A game library for the free games claimed by free-games-claimer",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {

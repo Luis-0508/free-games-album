@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterGames, groupByMonth, sortGames, stampFormat, summarize } from '../src/model.js';
+import { featured, filterGames, history, sortGames, summarize } from '../src/model.js';
 import { parseClaims } from '../src/claims.js';
-import { isAllowedImage, matchGogProduct, parsePromotions } from '../src/catalog.js';
+import { isAllowedImage, matchGogProduct, parsePromotions, tallArt } from '../src/catalog.js';
 import { embedJson, renderPage } from '../src/build.js';
 
 const eur = amount => ({ amount, currency: 'EUR' });
@@ -13,14 +13,15 @@ test('adds prices without rounding errors and keeps currencies apart', () => {
   assert.deepEqual(summarize(games), { count: 5, unpriced: 1, totals: { EUR: 68.97, USD: 5 } });
 });
 
-test('groups by month, newest first', () => {
-  const months = groupByMonth([game('old', '2026-11-30T23:59:00'), game('a', '2026-12-01T00:00:00'), game('b', '2026-12-02T00:00:00')]);
-  assert.deepEqual(months.map(m => [m.month, m.games.map(g => g.title)]), [['2026-12', ['b', 'a']], ['2026-11', ['old']]]);
+test('history: newest first, with the savings reached at each game', () => {
+  const months = history([game('old', '2026-11-30T23:59:00', eur(10.1)), game('a', '2026-12-01T00:00:00', null), game('b', '2026-12-02T00:00:00', eur(20.2))]);
+  assert.deepEqual(months.map(m => [m.month, m.steps.map(s => [s.game.title, s.reached.EUR])]), [['2026-12', [['b', 30.3], ['a', 10.1]]], ['2026-11', [['old', 10.1]]]]);
 });
 
-test('puts the most valuable game of a day first', () => {
-  const [month] = groupByMonth([game('small', '2026-12-25T20:19:00', eur(4.49)), game('older', '2026-12-24T20:00:00', eur(99)), game('unknown', '2026-12-25T21:00:00', null), game('big', '2026-12-25T20:18:00', eur(59.99))]);
-  assert.deepEqual(month.games.map(g => g.title), ['big', 'small', 'unknown', 'older']);
+test('features the most valuable game of the latest day', () => {
+  const games = [game('small', '2026-12-25T20:19:00', eur(4.49)), game('older', '2026-12-24T20:00:00', eur(99)), game('unknown', '2026-12-25T21:00:00', null), game('big', '2026-12-25T20:18:00', eur(59.99))];
+  assert.equal(featured(games).title, 'big');
+  assert.equal(featured([]), null);
 });
 
 test('filters and sorts', () => {
@@ -29,10 +30,6 @@ test('filters and sorts', () => {
   assert.equal(filterGames(games, { store: 'gog' }).length, 1);
   assert.deepEqual(sortGames(games, 'title', 'asc').map(g => g.title), ['apfel', 'Öl', 'Zebra']);
   assert.deepEqual(sortGames(games, 'price', 'desc').map(g => g.title), ['apfel', 'Zebra', 'Öl']);
-});
-
-test('stamp format follows the value', () => {
-  assert.deepEqual([null, eur(4.49), eur(15), eur(40)].map(stampFormat), ['small', 'small', 'medium', 'large']);
 });
 
 test('only claimed games enter the album', () => {
@@ -50,9 +47,18 @@ test('drops links that are not https', () => {
 
 test('GOG: matches the exact product and uses the list price, not the sale price', () => {
   const price = (final, base) => ({ finalMoney: { amount: final, currency: 'EUR' }, baseMoney: { amount: base, currency: 'EUR' } });
-  const products = [{ slug: 'mio_memories_in_orbit', price: price('13.99', '19.99') }, { slug: 'memoria', price: price('1.99', '19.99'), coverHorizontal: 'x' }];
-  assert.deepEqual(matchGogProduct(products, { url: 'https://www.gog.com/en/game/memoria' }), { price: eur(19.99), image: 'x' });
+  const products = [{ slug: 'mio_memories_in_orbit', price: price('13.99', '19.99') }, { slug: 'memoria', price: price('1.99', '19.99'), coverHorizontal: 'x', coverVertical: 'y', galaxyBackgroundImage: 'z', operatingSystems: ['windows', 'osx'], developers: ['Daedalic'], genres: [{ name: 'Adventure' }] }];
+  assert.deepEqual(matchGogProduct(products, { url: 'https://www.gog.com/en/game/memoria' }), { price: eur(19.99), art: { wide: 'x', tall: 'y', hero: 'z' }, platforms: ['Windows', 'macOS'], developer: 'Daedalic', genres: ['Adventure'] });
   assert.equal(matchGogProduct(products, { url: 'https://www.gog.com/en/game/other' }), null);
+});
+
+test('Epic: portrait cover comes from the matching giveaway', () => {
+  const element = (productSlug, pageSlug, url) => ({ productSlug, offerMappings: pageSlug ? [{ pageSlug }] : [], keyImages: [{ type: 'OfferImageTall', url }] });
+  const feed = { data: { Catalog: { searchStore: { elements: [element('other', null, 'a'), element('deathloop', null, 'b'), element(null, 'calico-1', 'c')] } } } };
+  assert.equal(tallArt(feed, 'https://store.epicgames.com/p/deathloop?lang=en-US'), 'b');
+  assert.equal(tallArt(feed, 'https://store.epicgames.com/p/calico-1'), 'c');
+  assert.equal(tallArt(feed, 'https://store.epicgames.com/p/none'), null);
+  assert.equal(tallArt(null, 'https://store.epicgames.com/p/none'), null);
 });
 
 test('covers only come from the stores', () => {
@@ -70,6 +76,12 @@ test('promotions: only free and not yet over, soonest first', () => {
     { title: 'none', promotions: null },
   ];
   assert.deepEqual(parsePromotions({ data: { Catalog: { searchStore: { elements } } } }, new Date('2026-12-25T12:00:00Z')).map(p => p.title), ['now', 'next']);
+});
+
+test('giveaways link to their page, or to the free games page while they are a mystery', () => {
+  const promotions = { promotionalOffers: [{ promotionalOffers: [{ startDate: '2026-12-25', endDate: '2026-12-26', discountSetting: { discountPercentage: 0 } }] }] };
+  const elements = [{ title: 'a', productSlug: 'deathloop', promotions }, { title: 'b', productSlug: '[]', promotions }];
+  assert.deepEqual(parsePromotions({ data: { Catalog: { searchStore: { elements } } } }, new Date('2026-12-25T12:00:00Z')).map(p => p.url), ['https://store.epicgames.com/de/p/deathloop', 'https://store.epicgames.com/de/free-games']);
 });
 
 test('titles cannot break out of the page script', async () => {
