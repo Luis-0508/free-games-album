@@ -18,6 +18,11 @@ test('groups by month, newest first', () => {
   assert.deepEqual(months.map(m => [m.month, m.games.map(g => g.title)]), [['2026-12', ['b', 'a']], ['2026-11', ['old']]]);
 });
 
+test('puts the most valuable game of a day first', () => {
+  const [month] = groupByMonth([game('small', '2026-12-25T20:19:00', eur(4.49)), game('older', '2026-12-24T20:00:00', eur(99)), game('unknown', '2026-12-25T21:00:00', null), game('big', '2026-12-25T20:18:00', eur(59.99))]);
+  assert.deepEqual(month.games.map(g => g.title), ['big', 'small', 'unknown', 'older']);
+});
+
 test('filters and sorts', () => {
   const games = [game('Zebra', '1', eur(1)), game('Öl', '2', null, 'gog'), game('apfel', '3', eur(9))];
   assert.deepEqual(filterGames(games, { query: 'ÖL' }).map(g => g.title), ['Öl']);

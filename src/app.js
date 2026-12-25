@@ -50,14 +50,16 @@ function engraving(title) {
   return picture;
 }
 
+// Runs across picture and paper: a dark impression on the paper, a light one where it crosses the picture
 function postmark(game) {
   const day = svg('text', { x: 50, y: 48 });
   day.textContent = date(game.claimedAt, { day: '2-digit', month: '2-digit' });
   const year = svg('text', { x: 50, y: 66 });
   year.textContent = game.claimedAt.slice(0, 4);
-  return svg('svg', { class: 'postmark', viewBox: '0 0 100 100', 'aria-hidden': 'true' },
+  return svg('svg', { class: 'postmark', viewBox: '0 0 160 100', 'aria-hidden': 'true' },
     svg('circle', { cx: 50, cy: 50, r: 46 }), svg('circle', { cx: 50, cy: 50, r: 34 }),
-    svg('path', { d: 'M21 32h58M21 72h58' }), day, year);
+    svg('path', { d: 'M21 32h58M21 72h58' }), day, year,
+    svg('path', { d: [26, 38, 50, 62, 74].map(y => `M${y === 50 ? 97 : y === 38 || y === 62 ? 95 : 90} ${y}q9 -9 18 0t18 0t18 0t18 0`).join('') }));
 }
 
 function stamp(game) {
@@ -69,7 +71,7 @@ function stamp(game) {
   } else art.append(engraving(game.title));
   art.append(postmark(game));
   const label = `${game.title}, ${origin(game)}, ${game.price ? money(game.price) : 'Preis unbekannt'}, abgeholt am ${date(game.claimedAt)}`;
-  const body = el('span', { className: 'gum' }, art, el('span', { className: 'face' },
+  const body = el('span', { className: 'gum' }, postmark(game), art, el('span', { className: 'face' },
     el('span', { className: `value${game.price ? '' : ' open'}` }, game.price ? money(game.price) : 'Preis unbekannt'),
     el('span', {}, el('span', { className: 'name' }, game.title), el('span', { className: 'from' }, origin(game)), el('span', { className: 'day' }, date(game.claimedAt)))));
   const className = `stamp ${stampFormat(game.price)}${game.key === newest && !rendered ? ' newest' : ''}`;
@@ -80,7 +82,7 @@ function stamp(game) {
 }
 
 function albumView(games) {
-  return groupByMonth(games).map(({ month, games: list }) => {
+  const months = groupByMonth(games).map(({ month, games: list }) => {
     const { count, totals } = summarize(list);
     return el('section', { className: 'month' },
       el('div', { className: 'month-head' },
@@ -88,6 +90,9 @@ function albumView(games) {
         el('p', {}, `${plural(count)}, ${sum(totals)}`)),
       el('ul', { className: 'strip' }, ...list.map(stamp)));
   });
+  // a young collection shows the room that is left in the book
+  const spare = games.length === ALBUM.games.length && games.length < 12 ? [el('div', { className: 'spare', 'aria-hidden': 'true' })] : [];
+  return [...months, ...spare];
 }
 
 function listView(games) {
@@ -136,14 +141,14 @@ function render() {
 }
 
 function renderCover() {
-  const { count, unpriced, totals } = summarize(ALBUM.games);
+  const { count, totals } = summarize(ALBUM.games);
   $('worth').textContent = count ? `${plural(count)}, ${sum(totals)} gespart` : 'Hier ist noch Platz';
   const used = Object.keys(STORES).filter(store => ALBUM.games.some(g => g.store === store));
   $('shares').replaceChildren(...used.map(store => {
     const share = summarize(filterGames(ALBUM.games, { store }));
-    const worth = share.unpriced < share.count ? sum(share.totals) : 'Preis unbekannt';
+    const worth = share.unpriced < share.count ? sum(share.totals) + (share.unpriced ? `, ${share.unpriced} ohne Preis` : '') : 'Preis unbekannt';
     return el('li', {}, `${STORES[store]}: ${plural(share.count)}, ${worth}`);
-  }), ...unpriced && unpriced < count ? [el('li', {}, `${unpriced} ohne bekannten Preis`)] : []);
+  }));
   for (const store of ['all', ...used]) {
     $('stores').append(el('label', {}, el('input', { type: 'radio', name: 'store', value: store, checked: store === 'all' }), el('span', {}, STORES[store] ?? 'Alle')));
   }

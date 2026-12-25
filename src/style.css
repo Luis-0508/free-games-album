@@ -6,7 +6,7 @@
   --page: #161817; --page-line: #333836; --ink: #eceeea; --soft: #a7aea9;
   --paper: #f7f7f2; --paper-ink: #1b1f1d; --paper-soft: #59605c;
   --ochre: #f0b43c; --ochre-ink: #211703;
-  --gutter: clamp(12px, 4vw, 48px);
+  --gutter: clamp(12px, 3vw, 48px);
 }
 * { box-sizing: border-box; }
 html { background: var(--cloth); scrollbar-color: #4b7a6c var(--cloth-deep); }
@@ -17,22 +17,23 @@ h1, h2, h3, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.cover { padding: clamp(28px, 5vw, 56px) 0 clamp(24px, 4vw, 40px); color: var(--cloth-ink); }
+.cover { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px 48px; padding: clamp(28px, 4vw, 48px) 0 clamp(24px, 3vw, 36px); color: var(--cloth-ink); }
+.cover > div { flex: 1 1 520px; min-width: 0; }
 h1 { font-size: 1.25rem; font-weight: 650; line-height: 1.2; }
-.worth { margin-top: 14px; max-width: 22ch; font-size: clamp(2.25rem, 6.4vw, 4.75rem); font-weight: 780; font-stretch: 78%; line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
+.worth { margin-top: 14px; font-size: clamp(2.25rem, 6.6vw, 5.5rem); font-weight: 780; font-stretch: 78%; line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
 .shares { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 18px; color: var(--cloth-soft); font-variant-numeric: tabular-nums; }
 
-main { background: var(--page); border-radius: 3px; box-shadow: 0 18px 40px -12px rgb(0 0 0 / .55); padding: clamp(16px, 3vw, 36px); }
+main { background: var(--page); border-radius: 3px; box-shadow: 0 18px 40px -12px rgb(0 0 0 / .55); padding: clamp(16px, 2.4vw, 36px); }
 h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
-.next { margin-bottom: clamp(36px, 5vw, 56px); }
-.places { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.next h2 { font-size: 1rem; font-weight: 600; }
+.places { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 /* an unfilled place: medium stamp width, outlined by its perforation holes */
-.places li { --hole: #7d8580; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; width: 264px; max-width: 100%; height: 144px; padding: 18px 20px;
+.places li { --hole: var(--cloth-soft); display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; width: 264px; max-width: 100%; height: 144px; padding: 18px 20px;
   background: radial-gradient(circle, var(--hole) 2.4px, #0000 2.9px) -6px -6px / 12px 12px; position: relative; isolation: isolate; }
-.places li::before { content: ""; position: absolute; z-index: -1; inset: 6px; background: var(--page); }
+.places li::before { content: ""; position: absolute; z-index: -1; inset: 6px; background: var(--cloth); }
 .places li.now { --hole: var(--ochre); }
 .places strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; overflow-wrap: anywhere; }
-.places span { color: var(--soft); }
+.places span { color: var(--cloth-soft); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -53,42 +54,46 @@ h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
 .month h3 { font-size: 1.0625rem; font-weight: 600; }
 .month-head p { color: var(--soft); font-variant-numeric: tabular-nums; text-align: right; }
 
-.strip { display: flex; flex-wrap: wrap; align-items: flex-end; overflow: hidden; isolation: isolate; margin-left: -12px; padding-left: 12px; }
-.strip li { position: relative; padding: 28px 24px 14px 0; }
+.strip { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 16px; overflow: hidden; isolation: isolate; margin-left: -12px; padding-left: 12px; }
+.strip li { position: relative; padding: 28px 0 14px; }
 /* Glassine band: the opaque part runs behind the stamps to the end of the row, so it follows every wrapped row;
    the translucent part lies in front of each stamp. */
 .strip li::before { content: ""; position: absolute; z-index: 0; bottom: 0; left: 0; width: 100vw; height: 30px; border-top: 1px solid #757978; background: linear-gradient(#4d5250, #2f3331); }
-.strip li::after { content: ""; position: absolute; z-index: 2; left: 0; right: 24px; bottom: 14px; height: 16px; pointer-events: none; border-top: 1px solid rgb(255 255 255 / .5); background: rgb(120 140 130 / .22); }
+.strip li::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 14px; height: 16px; pointer-events: none; border-top: 1px solid rgb(255 255 255 / .5); background: rgb(120 140 130 / .22); }
 
-.stamp { --w: 180px; --art: 108px; position: relative; z-index: 1; display: block; width: var(--w); color: var(--paper-ink); text-decoration: none; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .6)); transition: transform .35s cubic-bezier(.16, 1, .3, 1), filter .35s; }
-.stamp.medium { --w: 264px; --art: 156px; }
-.stamp.large { --w: 372px; --art: 216px; }
+.stamp { --w: 156px; --art: 96px; --mark: 58px; --mark-x: 88px; --mark-up: 44px; position: relative; z-index: 1; display: block; width: var(--w); color: var(--paper-ink); text-decoration: none; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .6)); transition: transform .35s cubic-bezier(.16, 1, .3, 1), filter .35s; }
+.stamp.medium { --w: 228px; --art: 132px; --mark: 76px; --mark-x: 122px; --mark-up: 57px; }
+.stamp.large { --w: 336px; --art: 192px; --mark: 96px; --mark-x: 186px; --mark-up: 72px; }
 a.stamp:hover { transform: translateY(-9px); filter: drop-shadow(0 10px 12px rgb(0 0 0 / .6)); }
 .stamp:focus-visible { outline-offset: 6px; }
-.gum { display: block; padding: 14px 14px 26px; background: var(--paper);
+.gum { position: relative; display: block; padding: 14px 14px 26px; background: var(--paper);
   mask: linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat, radial-gradient(circle, #0000 3.6px, #000 4px) -6px -6px / 12px 12px; }
 .art { position: relative; display: block; height: var(--art); overflow: hidden; background: #dfe3da; }
 .art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .art > .engraving { width: 100%; height: 100%; display: block; }
-.postmark { position: absolute; right: 8px; top: 8px; width: 66px; height: 66px; transform: rotate(-14deg); color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .9)); }
-.medium .postmark { width: 76px; height: 76px; }
-.large .postmark { width: 92px; height: 92px; }
-.postmark circle, .postmark path { fill: none; stroke: currentColor; stroke-width: 2; }
+/* --mark-x and --mark-up place the impression relative to the stamp and to the lower edge of the picture */
+.postmark { position: absolute; left: var(--mark-x); top: calc(14px + var(--art) - var(--mark-up)); width: calc(var(--mark) * 1.6); height: var(--mark); overflow: visible; transform: rotate(-9deg); transform-origin: 31% 50%; color: var(--paper-ink); }
+.art .postmark { left: calc(var(--mark-x) - 14px); top: calc(var(--art) - var(--mark-up)); color: #fff; filter: drop-shadow(0 0 1px rgb(0 0 0 / .8)) drop-shadow(0 1px 3px rgb(0 0 0 / .75)); }
+.postmark circle, .postmark path { fill: none; stroke: currentColor; stroke-width: 2.4; }
 .postmark text { fill: currentColor; font: 700 15px Archivo, sans-serif; font-stretch: 80%; text-anchor: middle; }
 /* art + face + 50px of paper must stay a multiple of the 12px perforation */
-.face { display: grid; grid-template: auto 1fr / minmax(0, 1fr); height: 106px; margin-top: 10px; }
+.face { display: grid; grid-template: auto 1fr / minmax(0, 1fr); height: 94px; margin-top: 10px; }
 .value { font-size: 1.75rem; font-weight: 800; font-stretch: 70%; line-height: 1; white-space: nowrap; }
-.value.open { font-size: 1.125rem; line-height: 1.55; font-weight: 650; color: var(--paper-soft); }
+.value.open { width: min-content; font-size: 1.0625rem; font-weight: 650; white-space: normal; color: var(--paper-soft); }
 .name { margin-top: 5px; font-size: .875rem; font-weight: 650; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 .from, .day { display: block; font-size: .8125rem; line-height: 1.2; color: var(--paper-soft); }
 .from { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .medium .value { font-size: 2.125rem; } .large .value { font-size: 2.75rem; }
-.large .name { font-size: 1.0625rem; }
+.medium .face { height: 106px; } .large .face { height: 118px; } .large .name { font-size: 1.125rem; }
+.medium .name, .large .name { -webkit-line-clamp: 2; } .medium .from, .large .from { -webkit-line-clamp: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   .newest .postmark { animation: cancel .5s .35s cubic-bezier(.16, 1, .3, 1) backwards; }
-  @keyframes cancel { from { transform: rotate(-24deg) scale(1.9); opacity: 0; filter: blur(5px); } }
+  @keyframes cancel { from { transform: rotate(-20deg) scale(1.9); opacity: 0; filter: blur(5px); } }
 }
+
+/* an unused strip, drawn like the filled ones */
+.spare { height: 142px; background: linear-gradient(#757978 0 1px, #4d5250 1px, #2f3331) 0 100% / 100% 30px no-repeat; }
 
 .table { margin-top: 28px; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -119,9 +124,9 @@ footer a { color: var(--cloth-ink); }
   .controls, .search { width: 100%; }
   .search { order: -1; flex-basis: 100%; }
   .choice { max-width: 100%; overflow-x: auto; } .choice span { padding: 0 7px; }
-  .strip li { padding-right: 12px; } .strip li::after { right: 12px; }
-  .stamp { --w: 144px; --art: 84px; } .stamp.medium { --w: 228px; --art: 132px; } .stamp.large { --w: 300px; --art: 168px; }
-  .postmark { width: 54px; height: 54px; right: 5px; top: 5px; }
+  .strip { column-gap: 12px; }
+  .stamp { --w: 144px; --art: 84px; --mark-x: 80px; } .stamp.large { --w: 300px; --art: 168px; --mark-x: 160px; }
+  .value { font-size: 1.5rem; }
   /* two columns; the date stays available as a sort button */
   .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--page-line); }
   .table thead tr { grid-template-columns: 1fr 1fr auto; } .table tfoot tr { border: 0; }

@@ -15,10 +15,12 @@ export function summarize(games) {
   return { count: games.length, unpriced, totals };
 }
 
-// Newest month first, newest game first within a month
+// Newest month and day first; games from the same day start with the most valuable
 export function groupByMonth(games) {
   const months = new Map();
-  for (const game of [...games].sort((a, b) => b.claimedAt.localeCompare(a.claimedAt))) {
+  const byDay = (a, b) => b.claimedAt.slice(0, 10).localeCompare(a.claimedAt.slice(0, 10));
+  const byValue = (a, b) => (b.price?.amount ?? -1) - (a.price?.amount ?? -1);
+  for (const game of [...games].sort((a, b) => byDay(a, b) || byValue(a, b))) {
     const month = game.claimedAt.slice(0, 7);
     if (!months.has(month)) months.set(month, []);
     months.get(month).push(game);
