@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { featured, filterGames, history, sortGames, summarize } from '../src/model.js';
 import { parseClaims } from '../src/claims.js';
-import { isAllowedImage, matchGogProduct, parsePromotions, tallArt } from '../src/catalog.js';
+import { isAllowedImage, matchGogProduct, parsePromotions, eachLimited, epicOffer } from '../src/catalog.js';
+import { TEXTS } from '../src/i18n.js';
 import { embedJson, renderPage } from '../src/build.js';
 
 const eur = amount => ({ amount, currency: 'EUR' });
@@ -52,13 +53,13 @@ test('GOG: matches the exact product and uses the list price, not the sale price
   assert.equal(matchGogProduct(products, { url: 'https://www.gog.com/en/game/other' }), null);
 });
 
-test('Epic: portrait cover comes from the matching giveaway', () => {
-  const element = (productSlug, pageSlug, url) => ({ productSlug, offerMappings: pageSlug ? [{ pageSlug }] : [], keyImages: [{ type: 'OfferImageTall', url }] });
-  const feed = { data: { Catalog: { searchStore: { elements: [element('other', null, 'a'), element('deathloop', null, 'b'), element(null, 'calico-1', 'c')] } } } };
-  assert.equal(tallArt(feed, 'https://store.epicgames.com/p/deathloop?lang=en-US'), 'b');
-  assert.equal(tallArt(feed, 'https://store.epicgames.com/p/calico-1'), 'c');
-  assert.equal(tallArt(feed, 'https://store.epicgames.com/p/none'), null);
-  assert.equal(tallArt(null, 'https://store.epicgames.com/p/none'), null);
+test('Epic: pictures and regular price come from the matching giveaway', () => {
+  const element = (productSlug, pageSlug, url, originalPrice = 0) => ({ price: { totalPrice: { originalPrice, currencyCode: 'USD', currencyInfo: { decimals: 2 } } }, productSlug, offerMappings: pageSlug ? [{ pageSlug }] : [], keyImages: [{ type: 'OfferImageTall', url }] });
+  const feed = { data: { Catalog: { searchStore: { elements: [element('other', null, 'a'), element('deathloop', null, 'b'), element(null, 'calico-1', 'c', 1999)] } } } };
+  assert.deepEqual(epicOffer(feed, 'https://store.epicgames.com/p/deathloop?lang=en-US'), { price: null, wide: null, tall: 'b' });
+  assert.deepEqual(epicOffer(feed, 'https://store.epicgames.com/p/calico-1').price, { amount: 19.99, currency: 'USD' });
+  assert.equal(epicOffer(feed, 'https://store.epicgames.com/p/none'), null);
+  assert.equal(epicOffer(null, 'https://store.epicgames.com/p/none'), null);
 });
 
 test('covers only come from the stores', () => {
@@ -81,7 +82,22 @@ test('promotions: only free and not yet over, soonest first', () => {
 test('giveaways link to their page, or to the free games page while they are a mystery', () => {
   const promotions = { promotionalOffers: [{ promotionalOffers: [{ startDate: '2026-12-25', endDate: '2026-12-26', discountSetting: { discountPercentage: 0 } }] }] };
   const elements = [{ title: 'a', productSlug: 'deathloop', promotions }, { title: 'b', productSlug: '[]', promotions }];
-  assert.deepEqual(parsePromotions({ data: { Catalog: { searchStore: { elements } } } }, new Date('2026-12-25T12:00:00Z')).map(p => p.url), ['https://store.epicgames.com/de/p/deathloop', 'https://store.epicgames.com/de/free-games']);
+  assert.deepEqual(parsePromotions({ data: { Catalog: { searchStore: { elements } } } }, new Date('2026-12-25T12:00:00Z')).map(p => p.url), ['https://store.epicgames.com/p/deathloop', 'https://store.epicgames.com/free-games']);
+});
+
+test('both languages have the same texts', () => {
+  const shape = texts => Object.entries(texts).map(([key, value]) => `${key}:${typeof value}`);
+  assert.deepEqual(shape(TEXTS.en), shape(TEXTS.de));
+});
+
+test('never runs more store requests at once than allowed', async () => {
+  let running = 0, peak = 0, done = 0;
+  await eachLimited(Array(50).keys(), async () => {
+    peak = Math.max(peak, ++running);
+    await new Promise(resolve => setTimeout(resolve, 1));
+    running--; done++;
+  }, 6);
+  assert.deepEqual([peak, done], [6, 50]);
 });
 
 test('titles cannot break out of the page script', async () => {

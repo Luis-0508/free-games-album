@@ -1,5 +1,9 @@
-/* global ALBUM, STORES, summarize, history, featured, filterGames, sortGames */
+/* global ALBUM, STORES, TEXTS, summarize, history, featured, filterGames, sortGames */
 const $ = id => document.getElementById(id);
+const LOCALE = navigator.language || 'en';
+const LANGUAGE = LOCALE.startsWith('de') ? 'de' : 'en';
+const T = TEXTS[LANGUAGE];
+const NAME = 'Free Games Album';
 const SVG = 'http://www.w3.org/2000/svg';
 
 function el(tag, props = {}, ...children) {
@@ -18,18 +22,17 @@ function svg(tag, attributes = {}, ...children) {
   return node;
 }
 
-const money = ({ amount, currency }) => new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(amount);
+const money = ({ amount, currency }) => new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount);
 const sum = totals => Object.entries(totals).map(([currency, amount]) => money({ amount, currency })).join(' + ') || money({ amount: 0, currency: 'EUR' });
-const plural = n => `${n} ${n === 1 ? 'Spiel' : 'Spiele'}`;
-const date = (iso, options = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(iso).toLocaleDateString('de-DE', options);
+const date = (iso, options = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(iso).toLocaleDateString(LOCALE, options);
 const monthName = month => date(`${month}-01T00:00:00`, { month: 'long', year: 'numeric' });
-const moment = iso => new Date(iso).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const moment = iso => new Date(iso).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const origin = game => [STORES[game.store], ...game.platforms].join(', ');
-const link = game => `#/spiel/${encodeURIComponent(game.key)}`;
+const link = game => `#/game/${encodeURIComponent(game.key)}`;
 const worth = games => {
   const { count, unpriced, totals } = summarize(games);
-  if (unpriced === count) return 'Preis unbekannt';
-  return sum(totals) + (unpriced ? `, ${unpriced} ohne Preis` : '');
+  if (unpriced === count) return T.unknownPrice;
+  return sum(totals) + (unpriced ? `, ${T.unpriced(unpriced)}` : '');
 };
 
 const byTitle = Map.groupBy ? Map.groupBy(ALBUM.games, g => g.title) : new Map();
@@ -81,17 +84,17 @@ function backdrop(game) {
 
 // Every game here was a sale with the best possible discount
 function deal(game, className = '') {
-  if (!game.price) return el('span', { className: `deal unknown ${className}` }, 'Preis unbekannt');
-  return el('span', { className: `deal ${className}` }, el('b', {}, '−100 %'),
-    el('span', { className: 'prices' }, el('span', { className: 'sr' }, 'Listenpreis '), el('s', {}, money(game.price)),
-      el('span', { className: 'paid' }, el('span', { className: 'sr' }, ', bezahlt '), money({ amount: 0, currency: game.price.currency }))));
+  if (!game.price) return el('span', { className: `deal unknown ${className}` }, T.unknownPrice);
+  return el('span', { className: `deal ${className}` }, el('b', {}, T.discount),
+    el('span', { className: 'prices' }, el('span', { className: 'sr' }, `${T.listPrice} `), el('s', {}, money(game.price)),
+      el('span', { className: 'paid' }, el('span', { className: 'sr' }, `, ${T.paid} `), money({ amount: 0, currency: game.price.currency }))));
 }
 
 const capsule = game => el('li', {}, el('a', { className: 'capsule', href: link(game), 'data-key': game.key },
   cover(game), el('span', { className: 'name' }, game.title), el('span', { className: 'origin' }, origin(game)), deal(game)));
 
 function empty() {
-  const reset = el('button', { type: 'button' }, 'Suche und Filter zurücksetzen');
+  const reset = el('button', { type: 'button' }, T.reset);
   reset.addEventListener('click', () => {
     $('query').value = ''; $('store').value = 'all';
     Object.assign(state, { query: '', store: 'all' });
@@ -99,8 +102,8 @@ function empty() {
     $('query').focus();
   });
   return ALBUM.games.length
-    ? el('section', { className: 'empty' }, el('h1', {}, 'Kein Spiel gefunden'), el('p', {}, 'In deiner Bibliothek passt nichts zu Suche und Store.'), reset)
-    : el('section', { className: 'empty' }, el('h1', {}, 'Noch keine Spiele'), el('p', {}, 'Sobald free-games-claimer das erste Spiel abholt, erscheint es nach dem nächsten Lauf hier.'));
+    ? el('section', { className: 'empty' }, el('h1', {}, T.notFound), el('p', {}, T.notFoundHint), reset)
+    : el('section', { className: 'empty' }, el('h1', {}, T.none), el('p', {}, T.noneHint));
 }
 
 function stage() {
@@ -109,34 +112,34 @@ function stage() {
   const used = Object.keys(STORES).filter(store => ALBUM.games.some(g => g.store === store));
   return el('section', { className: 'stage' }, backdrop(star),
     el('div', { className: 'stage-text' },
-      el('h1', {}, `${plural(count)}, `, el('span', {}, `${sum(totals)} gespart`)),
+      el('h1', {}, `${T.games(count)}, `, el('span', {}, T.saved(sum(totals)))),
       el('ul', { className: 'shares' }, ...used.map(store => {
         const games = filterGames(ALBUM.games, { store });
-        return el('li', {}, el('strong', {}, STORES[store]), ` ${plural(games.length)}, ${worth(games)}`);
+        return el('li', {}, el('strong', {}, STORES[store]), ` ${T.games(games.length)}, ${worth(games)}`);
       }))),
-    el('a', { className: 'pictured', href: link(star) }, `Im Bild: ${star.title}`));
+    el('a', { className: 'pictured', href: link(star) }, T.pictured(star.title)));
 }
 
 function sorter() {
-  const select = el('select', { id: 'sort' }, ...[['claimedAt', 'Zuletzt abgeholt'], ['price', 'Höchster Listenpreis'], ['title', 'Titel A bis Z']]
+  const select = el('select', { id: 'sort' }, ...[['claimedAt', T.byDate], ['price', T.byPrice], ['title', T.byTitle]]
     .map(([value, label]) => el('option', { value, selected: value === state.sort }, label)));
   select.addEventListener('change', () => {
     state.sort = select.value;
     render();
     $('sort').focus();
   });
-  return el('label', { className: 'pick' }, el('span', { className: 'sr' }, 'Sortieren'), select);
+  return el('label', { className: 'pick' }, el('span', { className: 'sr' }, T.sort), select);
 }
 
 function upcoming() {
   const now = new Date();
   const list = ALBUM.upcoming.filter(u => new Date(u.end) > now);
   if (!list.length) return null;
-  return el('section', { className: 'block' }, el('h2', {}, 'Gratis bei Epic Games'),
+  return el('section', { className: 'block' }, el('h2', {}, T.giveaways),
     el('ul', { className: 'coming' }, ...list.map(item => {
       const running = new Date(item.start) <= now;
-      return el('li', { className: running ? 'now' : '' }, el('a', { href: item.url ?? 'https://store.epicgames.com/de/free-games', target: '_blank', rel: 'noopener noreferrer' }, wideArt(item),
-        el('span', { className: 'when' }, el('strong', {}, item.title), el('span', {}, running ? `Jetzt gratis, bis ${moment(item.end)}` : `Ab ${moment(item.start)}`))));
+      return el('li', { className: running ? 'now' : '' }, el('a', { href: item.url ?? 'https://store.epicgames.com/free-games', target: '_blank', rel: 'noopener noreferrer' }, wideArt(item),
+        el('span', { className: 'when' }, el('strong', {}, item.title), el('span', {}, running ? T.freeUntil(moment(item.end)) : T.freeFrom(moment(item.start))))));
     })));
 }
 
@@ -144,7 +147,7 @@ function home() {
   const games = sortGames(filtered(), state.sort, state.sort === 'title' ? 'asc' : 'desc');
   if (!games.length) return [empty()];
   const collection = el('section', { className: 'block' },
-    el('div', { className: 'bar' }, isFiltered() ? el('h1', {}, `${plural(games.length)} gefunden`) : el('h2', {}, 'Alle Spiele'), sorter()),
+    el('div', { className: 'bar' }, isFiltered() ? el('h1', {}, T.found(T.games(games.length))) : el('h2', {}, T.allGames), sorter()),
     el('ul', { className: 'shelf' }, ...games.map(capsule)));
   return isFiltered() ? [collection] : [stage(), collection, upcoming()];
 }
@@ -154,32 +157,32 @@ function historyView() {
   const shown = new Set(filtered());
   const sections = months.map(({ month, steps }) => ({ month, steps: steps.filter(s => shown.has(s.game)) })).filter(m => m.steps.length)
     .map(({ month, steps }) => el('section', { className: 'month' },
-      el('header', {}, el('h2', {}, monthName(month)), el('p', {}, `${plural(steps.length)}, ${worth(steps.map(s => s.game))}`)),
+      el('header', {}, el('h2', {}, monthName(month)), el('p', {}, `${T.games(steps.length)}, ${worth(steps.map(s => s.game))}`)),
       el('ol', {}, ...steps.map(({ game, reached }) => el('li', {}, el('a', { href: link(game) },
         el('time', { dateTime: game.claimedAt }, date(game.claimedAt, { day: '2-digit', month: '2-digit' })), wideArt(game),
         el('span', { className: 'what' }, el('span', { className: 'name' }, game.title), el('span', { className: 'origin' }, origin(game))),
-        deal(game), el('span', { className: 'reached' }, el('span', {}, 'Insgesamt'), sum(reached))))))));
+        deal(game), el('span', { className: 'reached' }, el('span', {}, T.total), sum(reached))))))));
   if (!sections.length) return [empty()];
-  return [el('div', { className: 'page' }, el('h1', {}, 'Verlauf'), ...sections)];
+  return [el('div', { className: 'page' }, el('h1', {}, T.history), ...sections)];
 }
 
 function gameView(game) {
-  const facts = [['Abgeholt', date(game.claimedAt)], ['Store', STORES[game.store]], ['Plattform', game.platforms.join(', ')],
-    ['Entwickler', game.developer], ['Genre', (game.genres ?? []).join(', ')]].filter(([, value]) => value);
+  const facts = [[T.claimed, date(game.claimedAt)], [T.store, STORES[game.store]], [T.platform, game.platforms.join(', ')],
+    [T.developer, game.developer], [T.genre, (game.genres ?? []).join(', ')]].filter(([, value]) => value);
   const day = game.claimedAt.slice(0, 10);
   const same = ALBUM.games.filter(g => g !== game && g.claimedAt.startsWith(day));
   return [el('article', { className: 'game' }, backdrop(game),
     el('div', { className: 'game-head' }, cover(game), el('div', {}, el('h1', {}, game.title),
       el('div', { className: 'buy' }, deal(game, 'large'),
-        game.url ? el('a', { className: 'button', href: game.url, target: '_blank', rel: 'noopener noreferrer' }, `Bei ${STORES[game.store]} ansehen`) : null))),
+        game.url ? el('a', { className: 'button', href: game.url, target: '_blank', rel: 'noopener noreferrer' }, T.viewAt(STORES[game.store])) : null))),
     el('dl', { className: 'facts' }, ...facts.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value))))),
-  same.length ? el('section', { className: 'block' }, el('h2', {}, 'Am selben Tag abgeholt'), el('ul', { className: 'shelf' }, ...same.map(capsule))) : null];
+  same.length ? el('section', { className: 'block' }, el('h2', {}, T.sameDay), el('ul', { className: 'shelf' }, ...same.map(capsule))) : null];
 }
 
 function sidebar(current) {
   const groups = Object.keys(STORES).map(store => [STORES[store], sortGames(filterGames(filtered(), { store }), 'title', 'asc')]).filter(([, games]) => games.length);
-  $('status').textContent = isFiltered() ? `${plural(filtered().length)} gefunden` : '';
-  if (!groups.length && ALBUM.games.length) return $('games').replaceChildren(el('p', {}, 'Kein Spiel gefunden'));
+  $('status').textContent = isFiltered() ? T.found(T.games(filtered().length)) : '';
+  if (!groups.length && ALBUM.games.length) return $('games').replaceChildren(el('p', {}, T.notFound));
   $('games').replaceChildren(...groups.map(([name, games]) => el('section', {}, el('h2', {}, `${name} `, el('span', {}, games.length)),
     el('ul', {}, ...games.map(game => el('li', {}, el('a', { href: link(game), 'aria-current': game === current ? 'page' : null }, wideArt(game),
       el('span', {}, game.title, (byTitle.get(game.title)?.length ?? 0) > 1 && game.platforms.length ? el('small', {}, ` ${game.platforms.join(', ')}`) : null))))))));
@@ -187,8 +190,8 @@ function sidebar(current) {
 
 function route() {
   const [, view, key] = location.hash.split('/');
-  if (view === 'verlauf') return { view: 'history' };
-  const game = view === 'spiel' && ALBUM.games.find(g => encodeURIComponent(g.key) === key);
+  if (view === 'history') return { view: 'history' };
+  const game = view === 'game' && ALBUM.games.find(g => encodeURIComponent(g.key) === key);
   return game ? { view: 'game', game } : { view: 'home' };
 }
 
@@ -198,7 +201,7 @@ function render() {
   $('main').replaceChildren(...(view === 'game' ? gameView(game) : view === 'history' ? historyView() : home()).filter(Boolean));
   sidebar(game);
   document.body.dataset.view = view;
-  document.title = game ? `${game.title} - Freispiel-Bibliothek` : view === 'history' ? 'Verlauf - Freispiel-Bibliothek' : 'Freispiel-Bibliothek';
+  document.title = game ? `${game.title} - ${NAME}` : view === 'history' ? `${T.history} - ${NAME}` : NAME;
   for (const a of document.querySelectorAll('nav [data-view]')) {
     if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -228,8 +231,12 @@ function navigate() {
   document.startViewTransition(swap);
 }
 
-$('store').append(el('option', { value: 'all' }, 'Alle Stores'), ...Object.keys(STORES).filter(store => ALBUM.games.some(g => g.store === store)).map(value => el('option', { value }, STORES[value])));
-if (ALBUM.builtAt) $('built').textContent = `Stand: ${new Date(ALBUM.builtAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}.`;
+document.documentElement.lang = LANGUAGE;
+for (const node of document.querySelectorAll('[data-t]')) node.textContent = T[node.dataset.t];
+for (const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label', T[node.dataset.label]);
+$('query').placeholder = T.search;
+$('store').append(el('option', { value: 'all' }, T.allStores), ...Object.keys(STORES).filter(store => ALBUM.games.some(g => g.store === store)).map(value => el('option', { value }, STORES[value])));
+if (ALBUM.builtAt) $('built').textContent = T.updated(new Date(ALBUM.builtAt).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }));
 $('controls').addEventListener('submit', event => event.preventDefault());
 $('controls').addEventListener('input', () => {
   Object.assign(state, { query: $('query').value, store: $('store').value });

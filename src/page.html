@@ -1,25 +1,26 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; font-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Freispiel-Bibliothek</title>
+<title>Free Games Album</title>
+{{HEAD}}
 <link rel="icon" href="assets/openluis-mark-256.png">
 <style>{{STYLE}}</style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/">Freispiel-Bibliothek</a>
-  <nav aria-label="Ansichten"><a href="#/" data-view="home">Bibliothek</a><a href="#/verlauf" data-view="history">Verlauf</a></nav>
+  <a class="brand" href="#/">Free Games Album</a>
+  <nav data-label="views"><a href="#/" data-view="home" data-t="library"></a><a href="#/history" data-view="history" data-t="history"></a></nav>
 </header>
-<aside class="side" aria-label="Deine Spiele">
+<aside class="side" data-label="yourGames">
   <form id="controls" role="search">
-    <label class="search"><span class="sr">Spiel suchen</span>
+    <label class="search"><span class="sr" data-t="search"></span>
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
-      <input type="search" id="query" placeholder="Spiel suchen" autocomplete="off"></label>
-    <label class="pick"><span class="sr">Store</span><select id="store"></select></label>
+      <input type="search" id="query" autocomplete="off"></label>
+    <label class="pick"><span class="sr" data-t="store"></span><select id="store"></select></label>
   </form>
   <div class="games" id="games"></div>
 </aside>
@@ -28,8 +29,8 @@
 <footer>
   <a class="logo" href="https://github.com/Luis-0508"><img src="assets/openluis-logo.png" alt="OpenLuis" width="68" height="56"></a>
   <div>
-    <p>Ein Projekt von OpenLuis. Die Spiele holt <a href="https://github.com/vogler/free-games-claimer">free-games-claimer</a> von Ralf Vogler ab. <span id="built"></span></p>
-    <p>Gespart heißt: regulärer Listenpreis im Store, als das Spiel dazukam. Kein Angebot von Epic Games, GOG oder Amazon; Bilder und Namen gehören ihren Inhabern.</p>
+    <p><span data-t="project"></span> <span data-t="claimerBefore"></span> <a href="https://github.com/vogler/free-games-claimer">free-games-claimer</a> <span data-t="claimerAfter"></span> <span id="built"></span></p>
+    <p data-t="notes"></p>
   </div>
 </footer>
 <script>const ALBUM = {{ALBUM}};

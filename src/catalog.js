@@ -13,6 +13,17 @@ const fetchOk = async url => {
   return response;
 };
 
+const PARALLEL = 6;
+const REGION = { country: 'DE', currency: 'EUR' };
+
+// Large libraries must not flood the stores with requests
+export async function eachLimited(items, work, limit = PARALLEL) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: limit }, async () => {
+    while (queue.length) await work(queue.shift());
+  }));
+}
+
 const GOG_PLATFORMS = { windows: 'Windows', osx: 'macOS', linux: 'Linux' };
 
 const slugOf = url => new URL(url).pathname.split('/').pop().replaceAll('-', '_');
@@ -30,8 +41,8 @@ export function matchGogProduct(products, game) {
   };
 }
 
-async function lookupGog(game) {
-  const params = new URLSearchParams({ limit: '20', query: `like:${game.title}`, countryCode: 'DE', currencyCode: 'EUR', locale: 'en-US' });
+async function lookupGog(game, { country, currency }) {
+  const params = new URLSearchParams({ limit: '20', query: `like:${game.title}`, countryCode: country, currencyCode: currency, locale: 'en-US' });
   const body = await (await fetchOk(`https://catalog.gog.com/v1/catalog?${params}`)).json();
   return matchGogProduct(body.products ?? [], game);
 }
@@ -86,25 +97,27 @@ async function storeArt(urls, stored, artDir, report) {
 const artPaths = stored => Object.fromEntries(Object.entries(stored ?? {}).map(([kind, name]) => [kind, `art/${name}`]));
 
 // Adds price, pictures and details. The first known price is kept for good, so past savings never change afterwards.
-export async function enrich(games, dataDir, feed = null, warn = console.warn) {
+export async function enrich(games, dataDir, { feed = null, region = REGION, warn = console.warn } = {}) {
   const cacheFile = path.join(dataDir, 'catalog.json');
   const artDir = path.join(dataDir, 'art');
   const cache = await readCache(cacheFile);
   const overrides = await readCache(path.join(dataDir, 'prices.json')); // { "<key>": 19.99 }, maintained by hand
-  await Promise.all(games.map(async game => {
+  await eachLimited(games, async game => {
     const entry = cache[game.key] ??= {};
     const report = error => warn(`${game.title}: ${error.message}`);
     entry.art ??= {};
     try {
-      let found = { price: game.price, art: { wide: game.image, hero: game.image, tall: tallArt(feed, game.url) } };
-      if (game.store === 'gog' && game.url && (!entry.price || !entry.art.tall)) found = await lookupGog(game) ?? found;
+      const offer = game.store === 'epic-games' ? epicOffer(feed, game.url) : null;
+      const wide = game.image ?? offer?.wide;
+      let found = { price: game.price ?? offer?.price, art: { wide, hero: wide, tall: offer?.tall } };
+      if (game.store === 'gog' && game.url && (!entry.price || !entry.art.tall)) found = await lookupGog(game, region) ?? found;
       entry.price ??= found.price ?? undefined;
       if (found.platforms) Object.assign(entry, { platforms: found.platforms, developer: found.developer, genres: found.genres });
       await storeArt(found.art, entry.art, artDir, report);
     } catch (error) {
       report(error);
     }
-  }));
+  });
   await mkdir(dataDir, { recursive: true });
   await writeFile(cacheFile, JSON.stringify(cache, null, 2));
   return games.map(({ image, ...game }) => {
@@ -112,7 +125,7 @@ export async function enrich(games, dataDir, feed = null, warn = console.warn) {
     const own = overrides[game.key];
     return {
       ...game,
-      price: Number.isFinite(own) ? { amount: own, currency: 'EUR' } : price ?? null,
+      price: Number.isFinite(own) ? { amount: own, currency: region.currency } : price ?? null,
       platforms: game.platforms.length ? game.platforms : platforms ?? [],
       developer: developer ?? null,
       genres: genres ?? [],
@@ -126,17 +139,23 @@ const slugsOf = element => [...[...element.offerMappings ?? [], ...element.catal
 // Mystery games have no page of their own yet
 function giveawayUrl(element) {
   const slug = slugsOf(element).find(s => /^[\w-]+$/.test(s) && s !== '[]');
-  return `https://store.epicgames.com/de/${slug ? `p/${slug}` : 'free-games'}`;
+  return `https://store.epicgames.com/${slug ? `p/${slug}` : 'free-games'}`;
 }
 
 const picture = (element, type) => element.keyImages?.find(image => image.type === type)?.url ?? null;
 
-// The product page only offers a wide picture; the portrait cover is in the giveaway feed while the game is free
-export function tallArt(feed, url) {
+// While a game is free, the giveaway feed has its pictures and often its regular price (0 means unknown)
+export function epicOffer(feed, url) {
   if (!url) return null;
   const slug = new URL(url).pathname.split('/').pop();
   const element = feed?.data?.Catalog?.searchStore?.elements?.find(e => slugsOf(e).includes(slug));
-  return element ? picture(element, 'OfferImageTall') : null;
+  if (!element) return null;
+  const { originalPrice, currencyCode, currencyInfo } = element.price?.totalPrice ?? {};
+  return {
+    price: originalPrice > 0 ? { amount: originalPrice / 10 ** (currencyInfo?.decimals ?? 2), currency: currencyCode } : null,
+    wide: picture(element, 'OfferImageWide'),
+    tall: picture(element, 'OfferImageTall'),
+  };
 }
 
 // Giveaways on Epic that are announced or running, soonest first
@@ -150,9 +169,9 @@ export function parsePromotions(body, now = new Date()) {
   }).sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export async function fetchFeed(warn = console.warn) {
+export async function fetchFeed({ country } = REGION, warn = console.warn) {
   try {
-    return await (await fetchOk('https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=de-DE&country=DE&allowCountries=DE')).json();
+    return await (await fetchOk(`https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=${country}&allowCountries=${country}`)).json();
   } catch (error) {
     warn(`Epic giveaways: ${error.message}`);
     return null;
