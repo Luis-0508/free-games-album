@@ -128,3 +128,4 @@ footer a { color: var(--cloth-ink); }
   th, td { border: 0; } .wide:not(.date), td.wide { display: none; } td .meta { display: block; }
   footer { flex-direction: column; }
 }
+@media (prefers-reduced-motion: reduce) { .stamp { transition: none; } a.stamp:hover { transform: none; } }
