@@ -15,4 +15,4 @@ cancellation carries the claim date. The value of the collection is literally th
 - **Motion:** one moment: the newest stamp is cancelled on load. Hover lifts a stamp slightly out of its strip.
   Both are off with `prefers-reduced-motion`.
 - **Missing cover:** an engraved line pattern derived from the title, like a definitive stamp.
-- **Empty place:** the next announced giveaway is an outlined, unfilled place in the book.
+- **Empty place:** a giveaway that is running or announced is an unfilled place, outlined only by its perforation holes; ochre when it can be claimed now.

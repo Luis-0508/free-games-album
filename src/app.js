@@ -25,6 +25,7 @@ const date = (iso, options) => new Date(iso).toLocaleDateString('de-DE', options
 const moment = iso => new Date(iso).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 const origin = game => [STORES[game.store], ...game.platforms].join(', ');
 
+let rendered = false; // the newest stamp is only cancelled once
 const newest = [...ALBUM.games].sort((a, b) => b.claimedAt.localeCompare(a.claimedAt))[0]?.key;
 const state = { store: 'all', query: '', view: 'album', sort: 'claimedAt', direction: 'desc' };
 try { if (localStorage.getItem('album-view') === 'list') state.view = 'list'; } catch { /* storage may be blocked for local files */ }
@@ -70,9 +71,8 @@ function stamp(game) {
   const label = `${game.title}, ${origin(game)}, ${game.price ? money(game.price) : 'Preis unbekannt'}, abgeholt am ${date(game.claimedAt)}`;
   const body = el('span', { className: 'gum' }, art, el('span', { className: 'face' },
     el('span', { className: `value${game.price ? '' : ' open'}` }, game.price ? money(game.price) : 'Preis unbekannt'),
-    el('span', {}, el('span', { className: 'name' }, game.title), el('span', { className: 'from' }, origin(game)))));
-  body.lastChild.lastChild.lastChild.style.display = 'block';
-  const className = `stamp ${stampFormat(game.price)}${game.key === newest ? ' newest' : ''}`;
+    el('span', {}, el('span', { className: 'name' }, game.title), el('span', { className: 'from' }, origin(game)), el('span', { className: 'day' }, date(game.claimedAt)))));
+  const className = `stamp ${stampFormat(game.price)}${game.key === newest && !rendered ? ' newest' : ''}`;
   const item = game.url
     ? el('a', { className, href: game.url, target: '_blank', rel: 'noreferrer', title: game.title, 'aria-label': `${label} (Store-Seite)` }, body)
     : el('span', { className, title: game.title, role: 'img', 'aria-label': label }, body);
@@ -110,7 +110,7 @@ function listView(games) {
     el('td', { className: 'wide' }, date(game.claimedAt, { day: '2-digit', month: '2-digit', year: 'numeric' })),
     el('td', { className: 'num' }, game.price ? money(game.price) : 'unbekannt')));
   return [el('div', { className: 'table' }, el('table', {},
-    el('thead', {}, el('tr', {}, heading('title', 'Spiel'), el('th', { scope: 'col', className: 'wide' }, 'Store'), heading('claimedAt', 'Abgeholt', 'wide'), heading('price', 'Listenpreis', 'num'))),
+    el('thead', {}, el('tr', {}, heading('title', 'Spiel'), el('th', { scope: 'col', className: 'wide' }, 'Store'), heading('claimedAt', 'Abgeholt', 'wide date'), heading('price', 'Listenpreis', 'num'))),
     el('tbody', {}, ...rows),
     el('tfoot', {}, el('tr', {}, el('td', {}, plural(count) + (unpriced ? `, davon ${unpriced} ohne Preis` : '')), el('td', { className: 'wide' }), el('td', { className: 'wide' }), el('td', { className: 'num' }, sum(totals))))))];
 }
@@ -131,6 +131,7 @@ function emptyView() {
 function render() {
   const games = filterGames(ALBUM.games, state);
   $('collection').replaceChildren(...(!games.length ? emptyView() : state.view === 'list' ? listView(games) : albumView(games)));
+  rendered = true;
   $('status').textContent = `${plural(games.length)} angezeigt, ${sum(summarize(games).totals)}`;
 }
 

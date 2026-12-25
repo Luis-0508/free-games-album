@@ -26,14 +26,17 @@ main { background: var(--page); border-radius: 3px; box-shadow: 0 18px 40px -12p
 h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
 .next { margin-bottom: clamp(36px, 5vw, 56px); }
 .places { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-.places li { flex: 0 1 300px; min-width: 0; padding: 16px 18px; border: 1.5px dashed #6b736e; }
-.places li.now { border: 1.5px solid var(--ochre); }
-.places strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
+/* an unfilled place: medium stamp width, outlined by its perforation holes */
+.places li { --hole: #7d8580; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; width: 264px; max-width: 100%; height: 144px; padding: 18px 20px;
+  background: radial-gradient(circle, var(--hole) 2.4px, #0000 2.9px) -6px -6px / 12px 12px; position: relative; isolation: isolate; }
+.places li::before { content: ""; position: absolute; z-index: -1; inset: 6px; background: var(--page); }
+.places li.now { --hole: var(--ochre); }
+.places strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; overflow-wrap: anywhere; }
 .places span { color: var(--soft); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px; }
-.choice { display: flex; margin: 0; padding: 0; border: 1px solid #59615d; border-radius: 4px; }
+.choice { display: flex; min-width: 0; margin: 0; padding: 0; border: 1px solid #59615d; border-radius: 4px; }
 .choice label { position: relative; cursor: pointer; }
 .choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .choice span { display: flex; align-items: center; min-height: 42px; padding: 0 14px; color: var(--soft); white-space: nowrap; transition: color .15s, background-color .15s; }
@@ -50,7 +53,7 @@ h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
 .month h3 { font-size: 1.0625rem; font-weight: 600; }
 .month-head p { color: var(--soft); font-variant-numeric: tabular-nums; text-align: right; }
 
-.strip { display: flex; flex-wrap: wrap; align-items: flex-end; overflow: hidden; isolation: isolate; }
+.strip { display: flex; flex-wrap: wrap; align-items: flex-end; overflow: hidden; isolation: isolate; margin-left: -12px; padding-left: 12px; }
 .strip li { position: relative; padding: 28px 24px 14px 0; }
 /* Glassine band: the opaque part runs behind the stamps to the end of the row, so it follows every wrapped row;
    the translucent part lies in front of each stamp. */
@@ -73,13 +76,13 @@ a.stamp:hover { transform: translateY(-9px); filter: drop-shadow(0 10px 12px rgb
 .postmark circle, .postmark path { fill: none; stroke: currentColor; stroke-width: 2; }
 .postmark text { fill: currentColor; font: 700 15px Archivo, sans-serif; font-stretch: 80%; text-anchor: middle; }
 /* art + face + 50px of paper must stay a multiple of the 12px perforation */
-.face { display: grid; grid-template: auto 1fr / minmax(0, 1fr); height: 82px; margin-top: 10px; }
+.face { display: grid; grid-template: auto 1fr / minmax(0, 1fr); height: 106px; margin-top: 10px; }
 .value { font-size: 1.75rem; font-weight: 800; font-stretch: 70%; line-height: 1; white-space: nowrap; }
 .value.open { font-size: 1.125rem; line-height: 1.55; font-weight: 650; color: var(--paper-soft); }
 .name { margin-top: 5px; font-size: .875rem; font-weight: 650; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
-.from { font-size: .8125rem; line-height: 1.25; color: var(--paper-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.from, .day { display: block; font-size: .8125rem; line-height: 1.2; color: var(--paper-soft); }
+.from { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .medium .value { font-size: 2.125rem; } .large .value { font-size: 2.75rem; }
-.large .face { height: 94px; }
 .large .name { font-size: 1.0625rem; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -115,10 +118,13 @@ footer a { color: var(--cloth-ink); }
 @media (max-width: 700px) {
   .controls, .search { width: 100%; }
   .search { order: -1; flex-basis: 100%; }
-  .choice { max-width: 100%; overflow-x: auto; } .choice span { padding: 0 9px; }
+  .choice { max-width: 100%; overflow-x: auto; } .choice span { padding: 0 7px; }
   .strip li { padding-right: 12px; } .strip li::after { right: 12px; }
   .stamp { --w: 144px; --art: 84px; } .stamp.medium { --w: 228px; --art: 132px; } .stamp.large { --w: 300px; --art: 168px; }
   .postmark { width: 54px; height: 54px; right: 5px; top: 5px; }
-  .wide { display: none; } td .meta { display: block; }
+  /* two columns; the date stays available as a sort button */
+  .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--page-line); }
+  .table thead tr { grid-template-columns: 1fr 1fr auto; } .table tfoot tr { border: 0; }
+  th, td { border: 0; } .wide:not(.date), td.wide { display: none; } td .meta { display: block; }
   footer { flex-direction: column; }
 }
