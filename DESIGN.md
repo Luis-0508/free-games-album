@@ -16,3 +16,9 @@ The art does the talking, the interface stays slate and quiet. No Steam marks, i
 - **Motion:** the cover travels between shelf and game page. On hover it tilts up and catches light. Both are off with
   `prefers-reduced-motion`.
 - **Phone:** the sidebar becomes a search row, the shelf has two columns.
+
+## Logo
+
+`assets/logo.svg`: a shelf with two games and a price tag leaning against them, the newest game that cost nothing.
+Accent blue, text white and deal green on a raised slate tile, so it works on light and dark grounds and from 16 px up.
+Always use the tile, do not recolor or straighten the tag. The OpenLuis logo stays in the footer as the maker's mark.

@@ -27,7 +27,7 @@ h1 { font-weight: 800; line-height: 1.08; }
 h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
 
 .top { grid-area: top; position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 32px; padding: 0 20px; background: #0d1219; }
-.brand { font-size: 1.125rem; font-weight: 800; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1.125rem; font-weight: 800; }
 nav { display: flex; align-self: stretch; gap: 24px; }
 nav a { display: flex; align-items: center; color: var(--soft); font-weight: 500; box-shadow: inset 0 0 0 var(--accent); }
 nav a:hover { color: var(--text); }
@@ -165,7 +165,7 @@ footer p a { color: var(--text); text-decoration: underline; text-decoration-col
 }
 @media (max-width: 720px) {
   body { grid-template: var(--top) auto 1fr auto / minmax(0, 1fr); grid-template-areas: "top" "side" "main" "foot"; }
-  .top { gap: 20px; padding: 0 16px; } .brand { font-size: 1rem; } nav { gap: 16px; }
+  .top { gap: 20px; padding: 0 16px; } .brand { font-size: 1rem; line-height: 1.15; } nav { gap: 16px; }
   .side { position: static; height: auto; } .games { display: none; }
   body[data-view="game"] .side { display: none; }
   .side form { grid-template-columns: minmax(0, 1fr) 140px; padding: 10px 16px; }

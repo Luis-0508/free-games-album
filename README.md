@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/openluis-mark-256.png" alt="" width="80" height="80">
+<img src="assets/logo.svg" alt="" width="96" height="96">
 
 # Free Games Album
 
