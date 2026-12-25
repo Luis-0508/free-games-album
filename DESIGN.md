@@ -1,18 +1,18 @@
-# Design: the stock book
+# Design: the game library
 
-A stamp collector's stock book. Every claimed game is a stamp, its list price is the face value, and the
-cancellation carries the claim date. The value of the collection is literally the money saved.
+A desktop game library in the direction of Steam: the list of games on the left, large game art on the right.
+The art does the talking, the interface stays slate and quiet. No Steam marks, icons or assets are used.
 
-- **Mode:** Operate/Read. The stamps carry the character, controls stay quiet and familiar.
-- **Ground:** bottle green cloth cover (`--cloth`) around black stock pages (`--page`). Dark because it is
-  read in the evening and because stock pages are black so that stamps stand out.
-- **Stamps:** white gummed paper (`--paper`) with perforated edges, sizes in multiples of the 12px
-  perforation. Higher value, larger format: under 15, under 40, 40 and up.
-- **Strips:** stamps stand in glassine strips, a translucent band across the lower edge of each row.
-- **Color:** `--ochre` is the only accent (selection, focus, upcoming). Money is never red or green.
-- **Type:** Archivo variable, one family. Condensed heavy for face values, normal width for text, tabular
-  figures in the list.
-- **Motion:** one moment: the newest stamp is cancelled on load. Hover lifts a stamp slightly out of its strip.
-  Both are off with `prefers-reduced-motion`.
-- **Missing cover:** an engraved line pattern derived from the title, like a definitive stamp.
-- **Empty place:** the next announced giveaway is an outlined, unfilled place in the book.
+- **Mode:** Operate, with Experience moments on the start page and the game pages.
+- **Signature:** the discount tag. Every game was a sale at −100 %: percentage, struck list price, 0.00. It is the
+  same on covers, in the history and on game pages. Green belongs to money saved and "free now", nothing else.
+- **Color:** slate blues (`--ground`, `--side`, `--raised`); `--accent` blue for selection, focus and the one button.
+  Dark because it is read in the evening and because game art stands out on it.
+- **Type:** Red Hat Display for headings, Red Hat Text for everything else, tabular figures for money.
+- **Art:** 3:4 covers in the shelf, 16:9 in lists, hero pictures that fade into the page under a scrim. Without a
+  portrait cover the wide picture is cropped; without any picture a night landscape is drawn from the title.
+- **Views:** library (savings, shelf, giveaways), history (by month, with the savings reached at each game), and a
+  page per game. Search and store filter live in the sidebar and apply to list, shelf and history.
+- **Motion:** the cover travels between shelf and game page. On hover it tilts up and catches light. Both are off with
+  `prefers-reduced-motion`.
+- **Phone:** the sidebar becomes a search row, the shelf has two columns.

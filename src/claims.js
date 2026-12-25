@@ -18,7 +18,7 @@ const isClaimed = (store, game) => game.status === 'claimed' || (store === 'prim
 // free-games-claimer keeps one file per store: { user: { gameId: { title, time, url, status, offer? } } }
 export function parseClaims(store, db) {
   return Object.entries(db).flatMap(([user, games]) => Object.entries(games)
-    .filter(([, game]) => isClaimed(store, game))
+    .filter(([, game]) => isClaimed(store, game) && typeof game.time === 'string')
     .map(([id, game]) => ({
       key: `${store}/${user}/${id}`,
       store,

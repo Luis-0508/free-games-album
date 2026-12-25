@@ -2,12 +2,15 @@
   "name": "free-games-album",
   "version": "1.0.0",
   "private": true,
-  "description": "A stamp album for the games claimed by free-games-claimer: what you own, when it arrived and what it would have cost.",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://luis-0508.github.io/free-games-album/",
+  "repository": { "type": "git", "url": "git+https://github.com/Luis-0508/free-games-album.git" },
+  "description": "A game library for the free games claimed by free-games-claimer",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "build": "node src/build.js",
     "demo": "node src/build.js --demo",
-    "test": "node --test"
+    "test": "node --test \"test/*.test.js\""
   }
 }
