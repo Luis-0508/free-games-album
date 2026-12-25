@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; font-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Freispiel-Album</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header class="cover">
+  <h1>Freispiel-Album</h1>
+  <p class="worth" id="worth"></p>
+  <ul class="shares" id="shares"></ul>
+</header>
+<main>
+  <section class="next" id="next" aria-labelledby="next-title" hidden>
+    <h2 id="next-title">Gerade gratis und angekündigt</h2>
+    <ul class="places" id="places"></ul>
+  </section>
+  <section aria-labelledby="collection-title">
+    <div class="bar">
+      <h2 id="collection-title">Sammlung</h2>
+      <form class="controls" id="controls" role="search">
+        <fieldset class="choice" id="stores"><legend class="sr">Store</legend></fieldset>
+        <label class="search"><span class="sr">Spiel suchen</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+          <input type="search" id="query" placeholder="Spiel suchen" autocomplete="off"></label>
+        <fieldset class="choice" id="views"><legend class="sr">Ansicht</legend>
+          <label><input type="radio" name="view" value="album" checked><span>Album</span></label>
+          <label><input type="radio" name="view" value="list"><span>Liste</span></label></fieldset>
+      </form>
+    </div>
+    <p class="sr" id="status" role="status"></p>
+    <div id="collection"></div>
+  </section>
+</main>
+<footer>
+  <a class="logo" href="https://github.com/Luis-0508"><img src="assets/openluis-logo.png" alt="OpenLuis" width="87" height="72"></a>
+  <div>
+    <p>Ein Projekt von OpenLuis. <span id="built"></span></p>
+    <p>Die Spiele holt <a href="https://github.com/vogler/free-games-claimer">free-games-claimer</a> von Ralf Vogler ab. Dieses Album zeigt nur, was dabei zusammenkam.</p>
+    <p>Gespart heißt: regulärer Listenpreis im Store, als das Spiel ins Album kam. Kein Angebot von Epic Games, GOG oder Amazon; Cover und Namen gehören ihren Inhabern.</p>
+  </div>
+</footer>
+<script>const ALBUM = {{ALBUM}};
+{{SCRIPT}}</script>
+</body>
+</html>

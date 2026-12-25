@@ -1,0 +1,16 @@
+{
+  "builtAt": "2026-12-25T20:00:00.000Z",
+  "upcoming": [
+    { "title": "Tin Lighthouse", "store": "epic-games", "start": "2026-12-25T16:00:00.000Z", "end": "2099-12-26T16:00:00.000Z" },
+    { "title": "Mystery Game", "store": "epic-games", "start": "2099-12-26T16:00:00.000Z", "end": "2099-12-27T16:00:00.000Z" }
+  ],
+  "games": [
+    { "key": "d1", "store": "epic-games", "title": "Harbour of Echoes", "claimedAt": "2026-12-24T18:01:10", "url": "https://example.com/1", "platforms": ["Windows"], "price": { "amount": 59.99, "currency": "EUR" }, "cover": null },
+    { "key": "d2", "store": "gog", "title": "The Clockmaker's Extraordinarily Long Winter: Definitive Edition", "claimedAt": "2026-12-21T18:02:00", "url": "https://example.com/2", "platforms": [], "price": { "amount": 19.99, "currency": "EUR" }, "cover": null },
+    { "key": "d3", "store": "epic-games", "title": "Moss & Copper", "claimedAt": "2026-12-18T18:01:30", "url": "https://example.com/3", "platforms": ["Android"], "price": { "amount": 4.49, "currency": "EUR" }, "cover": null },
+    { "key": "d4", "store": "prime-gaming", "title": "Paper Comet", "claimedAt": "2026-12-11T18:03:00", "url": "https://example.com/4", "platforms": [], "price": null, "cover": null },
+    { "key": "d5", "store": "epic-games", "title": "Saltwind", "claimedAt": "2026-11-27T18:01:00", "url": "https://example.com/5", "platforms": ["Windows", "macOS"], "price": { "amount": 24.99, "currency": "EUR" }, "cover": null },
+    { "key": "d6", "store": "epic-games", "title": "Night Orchard", "claimedAt": "2026-11-20T18:01:00", "url": "https://example.com/6", "platforms": ["Windows"], "price": { "amount": 12.99, "currency": "EUR" }, "cover": null },
+    { "key": "d7", "store": "gog", "title": "Atlas of Small Storms", "claimedAt": "2026-11-13T18:02:00", "url": "https://example.com/7", "platforms": [], "price": { "amount": 39.99, "currency": "EUR" }, "cover": null }
+  ]
+}
