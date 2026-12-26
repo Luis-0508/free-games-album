@@ -30,5 +30,5 @@ if (-not $inno) { throw 'Inno Setup 6 is missing: https://jrsoftware.org/isdl.ph
 & $inno.FullName /Qp "/DVersion=$version" "$PSScriptRoot\setup.iss"
 if ($LASTEXITCODE) { throw 'Building the installer failed' }
 $setup = Get-Item "$build\free-games-album-setup-$version.exe"
-"$((Get-FileHash $setup).Hash.ToLower())  $($setup.Name)" | Set-Content "$setup.sha256" -Encoding Ascii
+[IO.File]::WriteAllText("$setup.sha256", "$((Get-FileHash $setup).Hash.ToLower())  $($setup.Name)`n") # sha256sum needs a plain line feed
 Get-Content "$setup.sha256"
