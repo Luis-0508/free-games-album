@@ -49,3 +49,4 @@ for ($i = 0; $i -lt 20 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 
 Assert (-not (Test-Path $exe)) 'uninstalled'
 Assert (-not (Get-ScheduledTask 'Free Games Claimer' -ErrorAction SilentlyContinue)) 'daily task removed'
 Assert (Test-Path "$data\settings.json") 'data kept unless the user agrees'
+exit 0 # every failed check above throws; without this the exit code of curl would count

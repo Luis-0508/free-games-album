@@ -16,7 +16,7 @@ const SITES = {
     login: page => page.goto('https://www.epicgames.com/id/login?lang=en-US&noHostRedirect=true&redirectUrl=https://store.epicgames.com/en-US/free-games', { waitUntil: 'domcontentloaded' }),
     async account(page) {
       if (new URL(page.url()).hostname !== 'store.epicgames.com') return null;
-      const menu = page.locator('egs-navigation').first();
+      const menu = page.locator('egs-navigation');
       const signedIn = await menu.getAttribute('isloggedin', { timeout: 15000 });
       return { signedIn: signedIn === 'true', name: signedIn === 'true' ? await menu.getAttribute('displayname') : null };
     },
