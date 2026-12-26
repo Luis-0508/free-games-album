@@ -3,7 +3,7 @@
 AppId={{7B0C5B4E-6E0B-4E53-9C1C-2F0C9A5D8E11}
 AppName=Free Games Album
 AppVersion={#Version}
-AppPublisher=OpenLuis
+AppPublisher=Luis-0508
 AppPublisherURL=https://github.com/Luis-0508/free-games-album
 AppSupportURL=https://github.com/Luis-0508/free-games-album/issues
 DefaultDirName={autopf}\Free Games Album

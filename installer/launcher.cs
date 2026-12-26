@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Free Games Album")]
 [assembly: AssemblyProduct("Free Games Album")]
-[assembly: AssemblyCompany("OpenLuis")]
+[assembly: AssemblyCompany("Luis-0508")]
 [assembly: AssemblyVersion("0.0.0.0")]
 
 static class Launcher

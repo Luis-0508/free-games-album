@@ -183,7 +183,7 @@ Please do not report security-sensitive issues publicly. See [SECURITY.md](SECUR
 - [Red Hat Display and Red Hat Text](https://github.com/RedHatOfficial/RedHatFont), SIL Open Font License 1.1, see
   [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
 
-A project by OpenLuis. Not affiliated with Epic Games, GOG, Amazon or Valve.
+A project by [Luis-0508](https://github.com/Luis-0508). Not affiliated with Epic Games, GOG, Amazon or Valve.
 
 ## License
 
