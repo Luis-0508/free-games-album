@@ -11,6 +11,7 @@ the table.
 |---|---|---|
 | 1 | [Static page without dependencies](0001-static-page-without-dependencies.md) | Accepted |
 | 2 | [Savings use the first known list price](0002-savings-use-the-first-known-list-price.md) | Accepted |
+| 3 | [Local app for accounts and setup](0003-local-app-for-accounts-and-setup.md) | Accepted |
 
 ## Template
 

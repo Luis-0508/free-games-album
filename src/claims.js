@@ -22,6 +22,7 @@ export function parseClaims(store, db) {
     .map(([id, game]) => ({
       key: `${store}/${user}/${id}`,
       store,
+      account: user,
       title: game.title ?? id,
       claimedAt: game.time.replace(' ', 'T').slice(0, 19),
       url: /^https:\/\//.test(game.url ?? '') ? game.url : null,

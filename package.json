@@ -1,6 +1,6 @@
 {
   "name": "free-games-album",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "homepage": "https://luis-0508.github.io/free-games-album/",
@@ -9,6 +9,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
+    "start": "node src/app-server.js",
     "build": "node src/build.js",
     "demo": "node src/build.js --demo",
     "test": "node --test \"test/*.test.js\""

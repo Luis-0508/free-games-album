@@ -5,9 +5,10 @@ behind the structure are recorded in [`DECISIONS/`](DECISIONS/README.md).
 
 ## In one paragraph
 
-A static page generator without dependencies. `node src/build.js` reads the JSON files of free-games-claimer, adds
-prices and pictures from the stores, and writes one `dist/index.html` plus pictures. The page opens from disk, needs
-no server and makes no requests.
+A local app and a static page generator, both without dependencies. `node src/app-server.js` serves the library on
+`127.0.0.1`, shows the linked accounts and starts free-games-claimer. The page generator works without it: `node src/build.js` reads the JSON files of free-games-claimer, adds
+prices and pictures from the stores, and writes one `dist/index.html` plus pictures. That page opens from
+disk, needs no server and makes no requests.
 
 ## Data flow
 
@@ -22,6 +23,20 @@ flowchart LR
   build --> dist["dist/index.html"]
 ```
 
+In the app, the same page is rendered with `LIVE = true` from `data/album.json`:
+
+```mermaid
+flowchart LR
+  window["app window"] <-->|"state stream, actions"| server["app-server.js<br>127.0.0.1"]
+  task["daily task"] --> run["run.js"]
+  server --> jobs["jobs.js"]
+  run --> jobs
+  jobs --> scripts["claimer scripts"]
+  jobs --> session["session.js"]
+  scripts --> profile["browser profile<br>of the claimer"]
+  session --> profile
+```
+
 ## Modules
 
 | File | Owns |
@@ -29,6 +44,12 @@ flowchart LR
 | `src/claims.js` | Reads claim files. Only confirmed claims count. |
 | `src/catalog.js` | All network access: prices, pictures, giveaways. Caches in `data/`. |
 | `src/build.js` | Command line, page assembly, output. |
+| `src/app-server.js` | The local app: pages, state stream, actions, window. Ends with its window. |
+| `src/jobs.js` | Every program that is started: claim, sign in, check, sign out, set up. One at a time. |
+| `src/session.js` | Opens the store page for signing in and reads whether an account is signed in. |
+| `src/run.js` | One claim run for the daily task or cron. |
+| `src/schedule.js` | Windows task and desktop icon. |
+| `src/settings.js` | Paths, settings and files in `data/`. |
 | `src/model.js` | Pure functions for totals, history, filter and sort. Used by build, page and tests. |
 | `src/i18n.js` | German and English texts. |
 | `src/app.js` | Views, routing by URL hash, interaction. |
@@ -46,6 +67,15 @@ flowchart LR
 - Money is added in cents, and currencies are never mixed.
 - The first known price of a game is kept in `data/catalog.json`.
 
+- The app listens on `127.0.0.1` only. It refuses foreign `Host` headers (DNS rebinding) and any action without its own
+  `Origin` and a JSON body (cross-site requests). Values from the page are checked against fixed lists before use.
+- Values reach PowerShell through environment variables, never as part of a script.
+- Passwords are typed into the store's page only. Sign-ins live in the claimer's browser profile.
+- `data/run.lock` keeps the app and the daily task from opening that profile at the same time. A lock whose process is
+  gone does not count.
+- Claim runs use `NOWAIT=1`: signed out means "record it and go on", never "wait for someone at the keyboard".
+- The setup installs a fixed commit of free-games-claimer (`CLAIMER_COMMIT` in `jobs.js`).
+
 ## Claim files
 
 `<claimer>/data/{epic-games,gog,prime-gaming}.json` have the shape
@@ -59,7 +89,9 @@ also with `store: "internal"`. `offer` is optional and not written by upstream f
 ## Testing
 
 `npm test` runs `test/album.test.js` with the Node.js test runner. It covers parsing, totals, matching, limits,
-texts and escaping. It uses no network. The interface is checked by hand with `npm run demo`.
+texts and escaping. `test/app.test.js` covers the
+rules for requests, input, jobs and accounts with a stand-in claimer and its own data folder (`ALBUM_DATA`). No test uses
+the network, a real account or the real task. The interface is checked by hand with `npm run demo`.
 
 ## Extending
 

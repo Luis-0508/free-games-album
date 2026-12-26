@@ -11,8 +11,10 @@ The art does the talking, the interface stays slate and quiet. No Steam marks, i
 - **Type:** Red Hat Display for headings, Red Hat Text for everything else, tabular figures for money.
 - **Art:** 3:4 covers in the shelf, 16:9 in lists, hero pictures that fade into the page under a scrim. Without a
   portrait cover the wide picture is cropped; without any picture a night landscape is drawn from the title.
-- **Views:** library (savings, shelf, giveaways), history (by month, with the savings reached at each game), and a
-  page per game. Search and store filter live in the sidebar and apply to list, shelf and history.
+- **Accounts:** rows with dividers like the history, never cards. State is a dot plus words: blue is signed in, amber
+  (`--warn`) needs you, hollow is unknown. Green stays with money. One running job, one line that says what happens.
+- **Views:** library (savings, shelf, giveaways), history (by month, with the savings reached at each game), a
+  page per game, and accounts (only in the app). Search and store filter live in the sidebar and apply to list, shelf and history.
 - **Motion:** the cover travels between shelf and game page. On hover it tilts up and catches light. Both are off with
   `prefers-reduced-motion`.
 - **Phone:** the sidebar becomes a search row, the shelf has two columns.
