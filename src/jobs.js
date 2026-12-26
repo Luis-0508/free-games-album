@@ -1,11 +1,12 @@
 // Everything that starts another program: claiming, signing in and installing free-games-claimer.
 import { spawn } from 'node:child_process';
 import { createWriteStream, existsSync, readFileSync } from 'node:fs';
-import { mkdir, open, readFile, rename, rm, unlink } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { buildAlbum } from './build.js';
 import { readClaims } from './claims.js';
+import { applyPatch } from './patch.js';
 import { DATA, OWN_CLAIMER, ROOT, claimerReady, findClaimer, readData, readSettings, saveSettings, writeData } from './settings.js';
 
 // Tested commit of the "dev" branch; "main" still uses another browser
@@ -148,10 +149,16 @@ async function install({ signal, onLine, onStep }) {
   // Windows ships its own tar; the one of Git for Windows reads "C:" as a host name
   await must(process.platform === 'win32' ? path.join(process.env.windir, 'System32', 'tar.exe') : 'tar', ['-xzf', 'claimer.tar.gz', '--strip-components=1']);
   await unlink(archive);
-  // The ceiling keeps Git from taking this folder for a part of the album repository, where it would skip the files
-  await must('git', ['apply', '--ignore-whitespace', path.join(ROOT, 'patches', 'gog-sign-in.patch')], { env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(work) } });
+  const [gog, patch] = await Promise.all([path.join(work, 'gog.js'), path.join(ROOT, 'patches', 'gog-sign-in.patch')].map(file => readFile(file, 'utf8')));
+  await writeFile(path.join(work, 'gog.js'), applyPatch(gog, patch));
   onStep({ step: 'packages' });
-  await must('npm ci --omit=dev --no-audit --no-fund', [], { shell: true }); // npm is a .cmd file on Windows and needs the shell
+  // The npm next to this Node.js. Packages may start "node" themselves, so it has to be on the path.
+  const bin = path.dirname(process.execPath);
+  const npm = path.join(bin, 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  const flags = ['ci', '--omit=dev', '--no-audit', '--no-fund'];
+  const [pathName = 'PATH'] = Object.keys(process.env).filter(name => name.toUpperCase() === 'PATH');
+  const env = { ...process.env, [pathName]: `${bin}${path.delimiter}${process.env[pathName] ?? ''}` };
+  await (existsSync(npm) ? must(process.execPath, [npm, ...flags], { env }) : must('npm', flags));
   onStep({ step: 'browser' });
   await must(process.execPath, [path.join('node_modules', 'patchright', 'cli.js'), 'install', 'chromium']);
   if (!claimerReady(work)) throw new Error('The download is incomplete');

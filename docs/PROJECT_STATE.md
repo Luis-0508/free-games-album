@@ -13,6 +13,7 @@ file, trust them and correct this file.
 - Adds list prices, covers, hero pictures, developer and genres; keeps the first known price.
 - Library with search, store filter and sorting, a page per game, a history by month and Epic giveaways.
 - App with linked accounts, sign-in, claiming, daily schedule (Windows) and first setup.
+- Windows installer with its own Node.js, built and tried on a clean Windows by `installer.yml`. Not signed.
 - German and English interface, chosen by the browser language.
 - Demo with fictional games, published to GitHub Pages from `main`.
 

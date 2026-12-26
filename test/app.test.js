@@ -13,6 +13,7 @@ process.env.ALBUM_TASK = 'Free Games Album Test';
 process.env.FGC_DIR = claimer;
 const { createApp, readState } = await import('../src/app-server.js');
 const { CLAIMER_COMMIT, readAccounts, readSignIn, runJob, runningJob } = await import('../src/jobs.js');
+const { applyPatch } = await import('../src/patch.js');
 const { renderPage } = await import('../src/build.js');
 const { readSettings, saveSettings } = await import('../src/settings.js');
 
@@ -134,6 +135,13 @@ test('a run records account, new games and errors per store', async t => {
   const epic = (await readState()).stores.find(s => s.id === 'epic-games');
   assert.deepEqual(epic.accounts, [{ name: 'Test User', games: 1 }]);
   assert.match(await readFile(path.join(process.env.ALBUM_DATA, 'run.log'), 'utf8'), /Not signed in!/);
+});
+
+test('a patch only applies where every line matches', () => {
+  const patch = '--- a/x\n+++ b/x\n@@ -1,3 +1,4 @@\n one\n-two\n+2\n+2.5\n three\n@@ -5 +6 @@\n-five\n+5\n';
+  assert.equal(applyPatch('one\r\ntwo\r\nthree\r\nfour\r\nfive\r\n', patch), 'one\n2\n2.5\nthree\nfour\n5\n');
+  assert.throws(() => applyPatch('one\nTWO\nthree\nfour\nfive\n', patch), /does not fit/);
+  assert.throws(() => applyPatch('one\n', 'nothing'), /empty/);
 });
 
 test('the GOG patch names the commit the setup installs', async () => {

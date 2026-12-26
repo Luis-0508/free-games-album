@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { ROOT } from './settings.js';
+import { INSTALLED, ROOT } from './settings.js';
 
 const run = promisify(execFile);
 const NAME = process.env.ALBUM_TASK ?? 'Free Games Claimer';
@@ -14,8 +14,8 @@ async function powershell(script, env = {}) {
   return stdout.trim();
 }
 
-// conhost runs Node.js without a console window
-export const hidden = script => ({ file: path.join(process.env.windir ?? 'C:\\Windows', 'System32', 'conhost.exe'), args: `--headless "${process.execPath}" "${path.join(ROOT, 'src', script)}"` });
+// Both ways start Node.js without a console window
+export const hidden = script => INSTALLED ? { file: path.join(ROOT, 'Free Games Album.exe'), args: script === 'run.js' ? '--run' : '' } : ({ file: path.join(process.env.windir ?? 'C:\\Windows', 'System32', 'conhost.exe'), args: `--headless "${process.execPath}" "${path.join(ROOT, 'src', script)}"` });
 
 export async function readSchedule() {
   if (!supported) return { supported };

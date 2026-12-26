@@ -5,10 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const DATA = process.env.ALBUM_DATA ? path.resolve(process.env.ALBUM_DATA) : path.join(ROOT, 'data');
+// The Windows installer puts this file next to src. Its updates replace the program folder, so data lives elsewhere.
+export const INSTALLED = process.platform === 'win32' && existsSync(path.join(ROOT, 'installed'));
+export const DATA = process.env.ALBUM_DATA ? path.resolve(process.env.ALBUM_DATA)
+  : INSTALLED ? path.join(process.env.LOCALAPPDATA, 'Free Games Album') : path.join(ROOT, 'data');
 
 // With another data folder, for example in tests, the page goes there as well
-export const DIST = process.env.ALBUM_DATA ? path.join(DATA, 'dist') : path.join(ROOT, 'dist');
+export const DIST = process.env.ALBUM_DATA || INSTALLED ? path.join(DATA, 'dist') : path.join(ROOT, 'dist');
 
 // Countries offered in the app and the currency their stores use
 export const REGIONS = { AT: 'EUR', AU: 'AUD', BR: 'BRL', CA: 'CAD', CH: 'CHF', DE: 'EUR', ES: 'EUR', FR: 'EUR', GB: 'GBP', IT: 'EUR', NL: 'EUR', PL: 'PLN', SE: 'SEK', US: 'USD' };

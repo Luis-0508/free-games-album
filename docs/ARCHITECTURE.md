@@ -49,6 +49,8 @@ flowchart LR
 | `src/session.js` | Opens the store page for signing in and reads whether an account is signed in. |
 | `src/run.js` | One claim run for the daily task or cron. |
 | `src/schedule.js` | Windows task and desktop icon. |
+| `src/patch.js` | Applies the GOG patch without Git. |
+| `installer/` | Windows installer: launcher, Inno Setup script, build and CI test. |
 | `src/settings.js` | Paths, settings and files in `data/`. |
 | `src/model.js` | Pure functions for totals, history, filter and sort. Used by build, page and tests. |
 | `src/i18n.js` | German and English texts. |
@@ -71,6 +73,8 @@ flowchart LR
   `Origin` and a JSON body (cross-site requests). Values from the page are checked against fixed lists before use.
 - Values reach PowerShell through environment variables, never as part of a script.
 - Passwords are typed into the store's page only. Sign-ins live in the claimer's browser profile.
+- An installed app (file `installed` next to `src`) keeps its data in `%LOCALAPPDATA%\Free Games Album`, because updates
+  replace the program folder. It brings its own Node.js and npm.
 - `data/run.lock` keeps the app and the daily task from opening that profile at the same time. A lock whose process is
   gone does not count.
 - Claim runs use `NOWAIT=1`: signed out means "record it and go on", never "wait for someone at the keyboard".

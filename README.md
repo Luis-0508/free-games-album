@@ -25,7 +25,7 @@
 Store, GOG and Prime Gaming for you. After a few months you own a pile of games and no longer know what is in it.
 
 Free Games Album is the app for it. It sets the claimer up, shows which accounts are linked, runs it every day and turns
-the result into a library with prices and covers. It runs on your own computer and has no dependencies besides Node.js.
+the result into a library with prices and covers. It runs on your own computer.
 
 ## Features
 
@@ -69,13 +69,9 @@ unknown, never guessed.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 22 or newer and [Git](https://git-scm.com/).
-
-```bash
-git clone https://github.com/Luis-0508/free-games-album.git
-cd free-games-album
-npm start
-```
+**Windows 10 and 11:** [download the installer](https://github.com/Luis-0508/free-games-album/releases/latest) and run it.
+It needs nothing else and no administrator. It is not signed, so Windows may warn you: choose *More info*, then
+*Run anyway*.
 
 The app opens in its own window. Under **Accounts**:
 
@@ -84,7 +80,17 @@ The app opens in its own window. Under **Accounts**:
 2. **Sign in** opens the page of the store. The app notices when you are done.
 3. **Claim now** gets the current free games. On Windows you can also turn on the daily run and put an icon on the desktop.
 
-To look around first, run `npm run demo` and open `dist/index.html`.
+To look around first, open the [live demo](https://luis-0508.github.io/free-games-album/).
+
+### From source
+
+You need [Node.js](https://nodejs.org/) 22 or newer.
+
+```bash
+git clone https://github.com/Luis-0508/free-games-album.git
+cd free-games-album
+npm start
+```
 
 **Already using free-games-claimer?** `npm start -- --claimer /path/to/free-games-claimer`. It has to be the `dev` branch
 with its packages installed; `main` uses another browser.
@@ -137,7 +143,8 @@ npm test
 npm run demo
 ```
 
-There are no dependencies to install.
+There are no dependencies to install. `installer/build.ps1` builds the Windows installer with
+[Inno Setup 6](https://jrsoftware.org/isinfo.php). A pushed tag such as `v1.1.0` builds, tries and publishes it.
 
 ## Architecture
 
@@ -172,6 +179,7 @@ Please do not report security-sensitive issues publicly. See [SECURITY.md](SECUR
 
 - [free-games-claimer](https://github.com/vogler/free-games-claimer) by Ralf Vogler and contributors (AGPL-3.0) does the
   claiming. The only code from it here is the context of [`patches/gog-sign-in.patch`](patches/gog-sign-in.patch).
+- [Node.js](https://nodejs.org/) is part of the Windows installer, with its license in the `node` folder.
 - [Red Hat Display and Red Hat Text](https://github.com/RedHatOfficial/RedHatFont), SIL Open Font License 1.1, see
   [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
 
