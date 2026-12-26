@@ -186,7 +186,6 @@ input[type="time"] { width: auto; height: 44px; padding: 0 12px; font-variant-nu
 footer { grid-area: foot; display: flex; align-items: center; gap: 18px; margin: 20px var(--pad) 0; padding: 20px 0 28px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--soft); }
 footer p { max-width: 75ch; } footer p + p { margin-top: 4px; }
 footer p a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.logo { flex: none; padding: 5px; border-radius: 4px; background: #fff; }
 
 ::view-transition-group(cover) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
