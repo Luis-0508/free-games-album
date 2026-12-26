@@ -148,6 +148,8 @@ async function install({ signal, onLine, onStep }) {
   // Windows ships its own tar; the one of Git for Windows reads "C:" as a host name
   await must(process.platform === 'win32' ? path.join(process.env.windir, 'System32', 'tar.exe') : 'tar', ['-xzf', 'claimer.tar.gz', '--strip-components=1']);
   await unlink(archive);
+  // The ceiling keeps Git from taking this folder for a part of the album repository, where it would skip the files
+  await must('git', ['apply', '--ignore-whitespace', path.join(ROOT, 'patches', 'gog-sign-in.patch')], { env: { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(work) } });
   onStep({ step: 'packages' });
   await must('npm ci --omit=dev --no-audit --no-fund', [], { shell: true }); // npm is a .cmd file on Windows and needs the shell
   onStep({ step: 'browser' });

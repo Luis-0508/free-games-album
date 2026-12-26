@@ -12,7 +12,7 @@ process.env.ALBUM_DATA = path.join(work, 'data');
 process.env.ALBUM_TASK = 'Free Games Album Test';
 process.env.FGC_DIR = claimer;
 const { createApp, readState } = await import('../src/app-server.js');
-const { readAccounts, readSignIn, runJob, runningJob } = await import('../src/jobs.js');
+const { CLAIMER_COMMIT, readAccounts, readSignIn, runJob, runningJob } = await import('../src/jobs.js');
 const { renderPage } = await import('../src/build.js');
 const { readSettings, saveSettings } = await import('../src/settings.js');
 
@@ -134,4 +134,10 @@ test('a run records account, new games and errors per store', async t => {
   const epic = (await readState()).stores.find(s => s.id === 'epic-games');
   assert.deepEqual(epic.accounts, [{ name: 'Test User', games: 1 }]);
   assert.match(await readFile(path.join(process.env.ALBUM_DATA, 'run.log'), 'utf8'), /Not signed in!/);
+});
+
+test('the GOG patch names the commit the setup installs', async () => {
+  const patch = await readFile(new URL('../patches/gog-sign-in.patch', import.meta.url), 'utf8');
+  assert.ok(patch.includes(`at ${CLAIMER_COMMIT}`));
+  assert.match(patch, /^--- a\/gog\.js\n\+\+\+ b\/gog\.js$/m);
 });

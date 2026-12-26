@@ -1,0 +1,111 @@
+Fix the GOG sign-in check of free-games-claimer
+
+Applies to https://github.com/vogler/free-games-claimer at e7b9597, by Ralf Vogler
+and contributors, AGPL-3.0-only. GOG's new menu has no #menuUsername and no
+"Sign in" link, so the original stops with an error. Ask the account endpoint
+the menu itself uses, and sign in through the browser window.
+
+diff --git a/gog.js b/gog.js
+index fc0b1ee..2dd9810 100644
+--- a/gog.js
++++ b/gog.js
+@@ -1,7 +1,7 @@
+ // import { firefox } from 'playwright-firefox';
+ import { chromium } from 'patchright';
+ import chalk from 'chalk';
+-import { resolve, jsonDb, datetime, filenamify, prompt, confirm, notify, html_game_list, handleSIGINT } from './src/util.js';
++import { resolve, jsonDb, datetime, filenamify, confirm, notify, html_game_list, handleSIGINT } from './src/util.js';
+ import { cfg } from './src/config.js';
+ 
+ const screenshot = (...a) => resolve(cfg.dir.screenshots, 'gog', ...a);
+@@ -48,62 +48,37 @@ try {
+   await page.goto(URL_CLAIM, { waitUntil: 'domcontentloaded' }); // default 'load' takes forever
+ 
+   // page.click('#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll').catch(_ => { }); // does not work reliably, solved by setting CookieConsent above
+-  const signIn = page.locator('a:has-text("Sign in")').first();
+-  // TODO for the below signIn.waitFor(), patchright failed most of the time with: locator.waitFor: JSHandles can be evaluated only in the context they were created!
+-  // await Promise.any([signIn.waitFor(), page.waitForSelector('#menuUsername')]);
+-  const username = page.locator('#menuUsername').first();
+-  while (await signIn.isVisible() && !await username.isVisible()) {
+-    console.error('Not signed!');
++  // GOG's menu v3 no longer has #menuUsername or a 'Sign in' link -> ask the account endpoint used by the menu instead (shares the browser's cookies)
++  const getAccount = async () => {
++    const response = await context.request.get('https://menu.gog.com/v1/account/basic');
++    if (!response.ok()) throw new Error(`GOG account status failed: HTTP ${response.status()}`);
++    return response.json();
++  };
++  let account = await getAccount();
++  if (!account.isLoggedIn) {
++    console.error('Not signed in!');
+     if (cfg.nowait) process.exit(1);
+-    await signIn.click();
+-    // it then creates an iframe for the login
+-    await page.waitForSelector('#GalaxyAccountsFrameContainer iframe'); // TODO needed?
+-    const iframe = page.frameLocator('#GalaxyAccountsFrameContainer iframe');
+-    if (!cfg.debug) context.setDefaultTimeout(cfg.login_timeout); // give user some extra time to log in
+-    console.info(`Login timeout is ${cfg.login_timeout / 1000} seconds!`);
+-    if (cfg.gog_email && cfg.gog_password) console.info('Using email and password from environment.');
+-    else console.info('Press ESC to skip the prompts if you want to login in the browser (not possible in headless mode).');
+-    const email = cfg.gog_email || await prompt({ message: 'Enter email' });
+-    const password = email && (cfg.gog_password || await prompt({ type: 'password', message: 'Enter password' }));
+-    if (email && password) {
+-      // iframe.locator('a[href="/logout"]').click().catch(_ => { }); // Click 'Change account' (email from previous login is set in some cookie)
+-      // TODO above didn't work with patchright
+-      if (!await iframe.locator('#login_username').isDisabled()) {
+-        await iframe.locator('#login_username').fill(email);
+-      }
+-      await iframe.locator('#login_password').fill(password);
+-      await iframe.locator('#login_login').click();
+-      await page.waitForTimeout(2000); // TODO patchright waits forever for MFA locator otherwise
+-      // handle MFA, but don't await it
+-      iframe.locator('form[name=second_step_authentication]').waitFor().then(async () => {
+-        console.log('Two-Step Verification - Enter security code');
+-        console.log(await iframe.locator('.form__description').innerText());
+-        const otp = await prompt({ type: 'text', message: 'Enter two-factor sign in code', validate: n => n.toString().length == 4 || 'The code must be 4 digits!' }); // can't use type: 'number' since it strips away leading zeros and codes sometimes have them
+-        await iframe.locator('#second_step_authentication_token_letter_1').pressSequentially(otp.toString(), { delay: 10 });
+-        await iframe.locator('#second_step_authentication_send').click();
+-        await page.waitForTimeout(1000); // TODO still needed with wait for username below?
+-      }).catch(_ => { });
+-      // iframe.locator('iframe[title=reCAPTCHA]').waitFor().then(() => {
+-      // iframe.locator('.g-recaptcha').waitFor().then(() => {
+-      iframe.locator('text=Invalid captcha').waitFor().then(() => {
+-        console.error('Got a captcha during login (likely due to too many attempts)! You may solve it in the browser, get a new IP or try again in a few hours.');
+-        notify('gog: got captcha during login. Please check.');
+-        // TODO solve reCAPTCHA?
+-      }).catch(_ => { });
+-      await page.waitForSelector('#menuUsername');
+-    } else {
+-      console.log('Waiting for you to login in the browser.');
+-      await notify('gog: no longer signed in and not enough options set for automatic login.');
+-      if (cfg.headless) {
+-        console.log('Run `SHOW=1 node gog` to login in the opened browser.');
+-        await context.close();
+-        process.exit(1);
+-      }
++    await notify('gog: no longer signed in. Please login in the browser.');
++    if (cfg.headless) {
++      console.log('Run `SHOW=1 node gog` to login in the opened browser.');
++      await context.close();
++      process.exit(1);
++    }
++    // the login form has a Cloudflare challenge -> only manual login in the browser
++    await page.locator('button[gog-menu-v3-auth-action="login"]:visible').first().click().catch(_ => console.log('Could not open the login form, please click on Sign in.'));
++    console.log(`Waiting for you to login in the browser. Login timeout is ${cfg.login_timeout / 1000} seconds!`);
++    const deadline = Date.now() + cfg.login_timeout;
++    while (!account.isLoggedIn) {
++      if (Date.now() > deadline) throw new Error('Login timed out');
++      await page.waitForTimeout(3000);
++      account = await getAccount();
+     }
+-    await page.waitForSelector('#menuUsername');
+-    if (!cfg.debug) context.setDefaultTimeout(cfg.timeout);
++    // GOG redirects by itself after the login, which aborts our navigation -> let it settle and retry
++    await page.waitForTimeout(5000);
++    const open = () => page.goto(URL_CLAIM, { waitUntil: 'domcontentloaded' });
++    await open().catch(() => page.waitForTimeout(5000).then(open));
+   }
+-  user = await page.locator('#menuUsername').first().textContent(); // innerText is uppercase due to styling!
++  user = account.username;
+   console.log(`Signed in as ${user}`);
+   db.data[user] ||= {};
+ 

@@ -74,7 +74,8 @@ flowchart LR
 - `data/run.lock` keeps the app and the daily task from opening that profile at the same time. A lock whose process is
   gone does not count.
 - Claim runs use `NOWAIT=1`: signed out means "record it and go on", never "wait for someone at the keyboard".
-- The setup installs a fixed commit of free-games-claimer (`CLAIMER_COMMIT` in `jobs.js`).
+- The setup installs a fixed commit of free-games-claimer (`CLAIMER_COMMIT` in `jobs.js`) and applies
+  `patches/gog-sign-in.patch`. A new commit has to be checked against the patch; if it no longer applies, the setup stops.
 
 ## Claim files
 
