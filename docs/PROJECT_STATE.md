@@ -5,7 +5,7 @@ authoritative:** if git, the code or GitHub issues disagree with this
 file, trust them and correct this file.
 
 - Last updated: 2026-12-26
-- Verified against: `accounts-page`, the branch that adds the app
+- Verified against: `main` at `238b705`
 
 ## What exists
 
@@ -35,7 +35,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together and
 
 - Epic: price and pictures are found while the game is free. Epic's feed sometimes reports no price; those games
   show "Price unknown" until a price is set in `data/prices.json`.
-- The original free-games-claimer fails on GOG at the pinned commit; the author's copy has local fixes.
+- The original free-games-claimer fails on GOG at the pinned commit. The setup patches it; a claimer installed by hand
+  needs `patches/gog-sign-in.patch` as well.
 - The app has only been tried on Windows. Signing in to Prime Gaming has not been tried with a real account.
 - Sign-ins are as of the last run or check, not live.
 - Prime Gaming: no source for prices or pictures.

@@ -69,7 +69,7 @@ unknown, never guessed.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 22 or newer.
+You need [Node.js](https://nodejs.org/) 22 or newer and [Git](https://git-scm.com/).
 
 ```bash
 git clone https://github.com/Luis-0508/free-games-album.git
@@ -155,8 +155,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Design: [DESIGN.md](DESIG
 
 ## Project status
 
-Works with Epic Games and GOG and runs daily on its author's Windows PC. That PC uses a claimer with local fixes: at the
-tested commit, the original one fails on GOG because the store changed its menu. Epic Games is not affected. Prime Gaming follows the claimer's file
+Works with Epic Games and GOG and runs daily on its author's Windows PC. The setup
+installs a tested commit of free-games-claimer and fixes its GOG sign-in check with a
+[small patch](patches/gog-sign-in.patch), because the store changed its menu. Prime Gaming follows the claimer's file
 format but has not been tried with a real Prime account. The app does not solve captchas; when a store asks for one, sign in again. Games you owned before using the claimer are not listed.
 
 ## Contributing
@@ -170,7 +171,7 @@ Please do not report security-sensitive issues publicly. See [SECURITY.md](SECUR
 ## Credits
 
 - [free-games-claimer](https://github.com/vogler/free-games-claimer) by Ralf Vogler and contributors (AGPL-3.0) does the
-  claiming. No code from it is included here.
+  claiming. The only code from it here is the context of [`patches/gog-sign-in.patch`](patches/gog-sign-in.patch).
 - [Red Hat Display and Red Hat Text](https://github.com/RedHatOfficial/RedHatFont), SIL Open Font License 1.1, see
   [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
 
