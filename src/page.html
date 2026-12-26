@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; font-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; font-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'{{CONNECT}}">
 <title>Free Games Album</title>
 {{HEAD}}
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
@@ -12,8 +12,8 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/"><img src="assets/logo.svg" alt="" width="32" height="32">Free Games Album</a>
-  <nav data-label="views"><a href="#/" data-view="home" data-t="library"></a><a href="#/history" data-view="history" data-t="history"></a></nav>
+  <a class="brand" href="#/"><img src="assets/logo.svg" alt="" width="32" height="32"><span>Free Games Album</span></a>
+  <nav data-label="views"><a href="#/" data-view="home" data-t="library"></a><a href="#/history" data-view="history" data-t="history"></a><a href="#/accounts" data-view="accounts" data-t="accounts" hidden></a></nav>
 </header>
 <aside class="side" data-label="yourGames">
   <form id="controls" role="search">
@@ -33,7 +33,7 @@
     <p data-t="notes"></p>
   </div>
 </footer>
-<script>const ALBUM = {{ALBUM}};
+<script>const ALBUM = {{ALBUM}}, LIVE = {{LIVE}};
 {{SCRIPT}}</script>
 </body>
 </html>

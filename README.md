@@ -24,8 +24,8 @@
 [free-games-claimer](https://github.com/vogler/free-games-claimer) by Ralf Vogler claims free games on the Epic Games
 Store, GOG and Prime Gaming for you. After a few months you own a pile of games and no longer know what is in it.
 
-Free Games Album is the dashboard for it. It reads the files the claimer writes, looks up prices and covers, and builds
-one page you open with a double click. There is no server, no account and nothing to install besides Node.js.
+Free Games Album is the app for it. It sets the claimer up, shows which accounts are linked, runs it every day and turns
+the result into a library with prices and covers. It runs on your own computer and has no dependencies besides Node.js.
 
 ## Features
 
@@ -34,6 +34,9 @@ in total and per store.
 
 **A real library.** Covers, search, store filter, sorting, and a page per game with its artwork and details.
 
+**Accounts in one place.** Which account is linked to which store, whether it is still signed in, and when it last ran.
+Sign in, sign out, claim now or set the daily time without a terminal.
+
 **A history.** Month by month: what arrived, and how much you had saved by then.
 
 **What is free next.** Running and announced Epic giveaways, with picture, date and link.
@@ -41,7 +44,7 @@ in total and per store.
 **Honest numbers.** The first known list price is kept, so savings never change with a sale. Unknown prices are shown as
 unknown, never guessed.
 
-**Private.** Your claims stay on your computer. The page makes no network requests.
+**Private.** Your claims stay on your computer. You type passwords only into the store's own page, never into the app.
 
 **English and German**, chosen by your browser. Works on phones too.
 
@@ -56,22 +59,42 @@ unknown, never guessed.
     <td><b>History.</b> What arrived when, and the running total.</td>
     <td><b>Game page.</b> Artwork, price, date and a link to the store.</td>
   </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/accounts.png" alt="Accounts page with the linked account of each store, buttons to sign in and claim, and the daily schedule"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Accounts.</b> Who is signed in where, when it last ran, and the daily schedule.</td>
+  </tr>
 </table>
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 22 or newer and a
-[free-games-claimer](https://github.com/vogler/free-games-claimer) that has claimed at least one game.
+You need [Node.js](https://nodejs.org/) 22 or newer.
 
 ```bash
 git clone https://github.com/Luis-0508/free-games-album.git
 cd free-games-album
-npm run build -- --claimer /path/to/free-games-claimer
+npm start
 ```
 
-Then open `dist/index.html`. To look around first, run `npm run demo` instead.
+The app opens in its own window. Under **Accounts**:
 
-**Claimer in Docker?** Copy its data out of the container, then build:
+1. **Download and set up** fetches free-games-claimer and its browser (about 1 GB), unless you already have it in
+   `~/tools/free-games-claimer`.
+2. **Sign in** opens the page of the store. The app notices when you are done.
+3. **Claim now** gets the current free games. On Windows you can also turn on the daily run and put an icon on the desktop.
+
+To look around first, run `npm run demo` and open `dist/index.html`.
+
+**Already using free-games-claimer?** `npm start -- --claimer /path/to/free-games-claimer`. It has to be the `dev` branch
+with its packages installed; `main` uses another browser.
+
+**On macOS and Linux** the daily run is up to you, for example with cron: `node src/run.js`. The app itself has only been
+tried on Windows.
+
+### Without the app
+
+The library also works as a plain page without any program behind it, for example next to a claimer in Docker:
 
 ```bash
 mkdir -p claimer
@@ -79,16 +102,16 @@ docker cp fgc:/fgc/data claimer/data
 npm run build -- --claimer claimer
 ```
 
-**Keep it current.** Run the build right after each claimer run, for example in the same scheduled task or cron job.
-Epic prices and covers are only available while a game is free, so do not wait too long.
+Then open `dist/index.html`. Run the build after each claimer run: Epic prices and covers are only available while a game
+is free.
 
-### Options
+### Options for `npm run build`
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--claimer <folder>` | `~/tools/free-games-claimer` | Folder that contains the claimer's `data` folder. `FGC_DIR` works too. |
-| `--country <code>` | `DE` | Store country for prices, for example `US` |
-| `--currency <code>` | `EUR` | Currency for prices, for example `USD` |
+| `--claimer <folder>` | the one the app uses | Folder that contains the claimer's `data` folder. `FGC_DIR` works too. |
+| `--country <code>` | `DE`, or as set in the app | Store country for prices, for example `US` |
+| `--currency <code>` | `EUR`, or as set in the app | Currency for prices, for example `USD` |
 | `--out <folder>` | `dist` | Where to write the page |
 
 Set country and currency before the first build: known prices are kept.
@@ -122,6 +145,7 @@ There are no dependencies to install.
 src/claims.js    reads the claimer's files
 src/catalog.js   prices, pictures and giveaways from the stores
 src/build.js     writes dist/index.html
+src/app-server.js the app: local server, accounts, jobs
 src/app.js       the page: views, routing, interaction
 src/model.js     totals, history, filter and sort
 src/i18n.js      English and German texts
@@ -131,8 +155,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Design: [DESIGN.md](DESIG
 
 ## Project status
 
-Works with Epic Games and GOG claims and is built daily by its author on Windows. Prime Gaming follows the claimer's file
-format but has not been tried with a real Prime account. Games you owned before using the claimer are not listed.
+Works with Epic Games and GOG and runs daily on its author's Windows PC. That PC uses a claimer with local fixes: at the
+tested commit, the original one fails on GOG because the store changed its menu. Epic Games is not affected. Prime Gaming follows the claimer's file
+format but has not been tried with a real Prime account. The app does not solve captchas; when a store asks for one, sign in again. Games you owned before using the claimer are not listed.
 
 ## Contributing
 
